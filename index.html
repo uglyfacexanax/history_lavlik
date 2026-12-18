@@ -1,0 +1,2764 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="ИстПДД">
+  <meta name="theme-color" content="#0F1117">
+  <title>ИстПДД — Билеты CS 1</title>
+
+  <!-- Встроенная SVG-иконка для экрана «Домой» iPhone -->
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='42' fill='%2312151E'/%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%233B82F6'/%3E%3Cstop offset='100%25' stop-color='%236366F1'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='16' y='16' width='148' height='148' rx='30' fill='url(%23g)' opacity='0.16'/%3E%3Ctext x='90' y='88' text-anchor='middle' font-family='-apple-system,sans-serif' font-weight='900' font-size='54' fill='%23F8FAFC'%3E%D0%98%D0%A1%D0%A2%3C/text%3E%3Crect x='42' y='108' width='96' height='30' rx='15' fill='%2322C55E'/%3E%3Ctext x='90' y='129' text-anchor='middle' font-family='-apple-system,sans-serif' font-weight='800' font-size='18' fill='%23FFFFFF'%3E%D0%9F%D0%94%D0%94%3C/text%3E%3C/svg%3E">
+
+  <style>
+    /* ==========================================================================
+       1. ДИЗАЙН-ТОКЕНЫ И ТЕМЫ
+       ========================================================================== */
+    :root {
+      --bg-app: #0F1117;
+      --bg-surface: #181C25;
+      --bg-surface-2: #212633;
+      --bg-elevated: #2A3040;
+      --border: #2D3446;
+      --text-primary: #F3F6FC;
+      --text-secondary: #9AA3B8;
+      --text-muted: #6C758C;
+
+      --accent: #3B82F6;
+      --accent-soft: rgba(59, 130, 246, 0.16);
+      --accent-hover: #2563EB;
+
+      --success: #22C55E;
+      --success-soft: rgba(34, 197, 94, 0.15);
+      --danger: #EF4444;
+      --danger-soft: rgba(239, 68, 68, 0.15);
+      --warning: #F59E0B;
+      --warning-soft: rgba(245, 158, 11, 0.16);
+      --purple: #A855F7;
+      --purple-soft: rgba(168, 85, 247, 0.16);
+
+      --radius-sm: 10px;
+      --radius-md: 14px;
+      --radius-lg: 20px;
+      --shadow: 0 10px 28px rgba(0, 0, 0, 0.38);
+
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --tabbar-height: 64px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    [data-theme="light"] {
+      --bg-app: #F1F4F9;
+      --bg-surface: #FFFFFF;
+      --bg-surface-2: #F6F8FC;
+      --bg-elevated: #E8EDF6;
+      --border: #DFE5F0;
+      --text-primary: #121622;
+      --text-secondary: #5A6378;
+      --text-muted: #8A93A8;
+      --shadow: 0 10px 28px rgba(15, 23, 42, 0.08);
+    }
+
+    /* ==========================================================================
+       2. БАЗОВЫЙ ЛЕЙАУТ И ЭЛЕМЕНТЫ УПРАВЛЕНИЯ
+       ========================================================================== */
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      height: 100%;
+      background-color: var(--bg-app);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 16px;
+      line-height: 1.45;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app-shell {
+      max-width: 480px;
+      min-height: 100%;
+      margin: 0 auto;
+      background-color: var(--bg-app);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      padding-top: var(--safe-top);
+      padding-bottom: calc(var(--tabbar-height) + var(--safe-bottom) + 18px);
+    }
+
+    @media (min-width: 500px) {
+      body { background: #07080B; }
+      [data-theme="light"] body { background: #D7DFEC; }
+      .app-shell { box-shadow: 0 0 44px rgba(0,0,0,0.45); }
+    }
+
+    button {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+      background: none;
+      border: none;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: transform 0.12s ease, background-color 0.18s ease, border-color 0.18s ease, opacity 0.18s ease;
+    }
+
+    button:active:not(:disabled) { transform: scale(0.975); }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 48px;
+      padding: 12px 18px;
+      border-radius: var(--radius-md);
+      font-weight: 600;
+      font-size: 15px;
+      width: 100%;
+    }
+
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-primary:hover:not(:disabled) { background: var(--accent-hover); }
+    .btn-secondary { background: var(--bg-surface-2); border: 1px solid var(--border); color: var(--text-primary); }
+    .btn-success { background: var(--success); color: #fff; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-ghost { background: transparent; color: var(--text-secondary); min-height: 38px; padding: 6px 10px; width: auto; }
+
+    /* ==========================================================================
+       3. ШАПКА И КАРТОЧКА ПРОГРЕССА
+       ========================================================================== */
+    .top-header {
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      position: sticky;
+      top: 0;
+      z-index: 25;
+      background: var(--bg-app);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-logo {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--accent), #6366F1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-weight: 900;
+      font-size: 14px;
+      letter-spacing: -0.5px;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: -0.3px;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .icon-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-secondary);
+    }
+
+    .progress-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 14px 16px;
+      margin-bottom: 16px;
+    }
+
+    .progress-top {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      gap: 8px;
+    }
+
+    .progress-label {
+      font-size: 13px;
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+
+    .progress-nums {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--text-primary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      background: var(--bg-elevated);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent), var(--success));
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+
+    /* ==========================================================================
+       4. ОСНОВНОЙ КОНТЕНТ И СЕТКА БИЛЕТОВ
+       ========================================================================== */
+    .main-content {
+      flex: 1;
+      padding: 14px 16px 20px;
+    }
+
+    .section-title {
+      font-size: 18px;
+      font-weight: 800;
+      margin-bottom: 12px;
+      letter-spacing: -0.2px;
+    }
+
+    .section-sub {
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin-bottom: 14px;
+    }
+
+    .tickets-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .ticket-tile {
+      background: var(--bg-surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 8px;
+      min-height: 104px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      text-align: center;
+      gap: 5px;
+      position: relative;
+    }
+
+    .ticket-tile.perfect {
+      border-color: var(--success);
+      background: linear-gradient(180deg, var(--success-soft), var(--bg-surface));
+    }
+
+    .ticket-tile.partial {
+      border-color: var(--warning);
+      background: linear-gradient(180deg, var(--warning-soft), var(--bg-surface));
+    }
+
+    .ticket-name {
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: -0.3px;
+    }
+
+    .ticket-note {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      background: var(--bg-elevated);
+      padding: 2px 6px;
+      border-radius: 6px;
+      line-height: 1.2;
+      max-width: 100%;
+    }
+
+    .ticket-score {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--bg-surface-2);
+      color: var(--text-muted);
+    }
+
+    .ticket-tile.perfect .ticket-score { background: var(--success); color: #fff; }
+    .ticket-tile.partial .ticket-score { background: var(--warning); color: #111; }
+
+    /* ==========================================================================
+       5. ЭКРАН ПРОХОЖДЕНИЯ ТЕСТА (СТИЛЬ ДРОМ ПДД)
+       ========================================================================== */
+    .quiz-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      gap: 8px;
+    }
+
+    .quiz-title {
+      font-size: 15px;
+      font-weight: 800;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .timer-pill {
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      font-size: 13px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      flex-shrink: 0;
+    }
+
+    .timer-pill.urgent {
+      background: var(--danger-soft);
+      border-color: var(--danger);
+      color: var(--danger);
+    }
+
+    /* Полоса номеров вопросов */
+    .q-strip {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding: 2px 0 10px;
+      margin-bottom: 8px;
+      scrollbar-width: none;
+    }
+    .q-strip::-webkit-scrollbar { display: none; }
+
+    .q-dot {
+      min-width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--bg-surface);
+      border: 1.5px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      flex-shrink: 0;
+    }
+
+    .q-dot.current { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+    .q-dot.correct { background: var(--success); border-color: var(--success); color: #fff; }
+    .q-dot.wrong { background: var(--danger); border-color: var(--danger); color: #fff; }
+
+    .q-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 18px 16px;
+      margin-bottom: 14px;
+      animation: fadeUp 0.2s ease;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .q-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      gap: 8px;
+    }
+
+    .q-tag {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      padding: 4px 8px;
+      border-radius: 6px;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .q-era-tag {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .q-text {
+      font-size: 16.5px;
+      font-weight: 600;
+      line-height: 1.45;
+      margin-bottom: 16px;
+    }
+
+    /* Одиночный выбор */
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .opt-btn {
+      width: 100%;
+      min-height: 52px;
+      padding: 12px 14px;
+      background: var(--bg-surface-2);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-md);
+      text-align: left;
+      font-size: 15px;
+      line-height: 1.35;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .opt-letter {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: var(--bg-elevated);
+      color: var(--text-secondary);
+      font-size: 13px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .opt-btn.correct { background: var(--success-soft); border-color: var(--success); }
+    .opt-btn.correct .opt-letter { background: var(--success); color: #fff; }
+    .opt-btn.wrong { background: var(--danger-soft); border-color: var(--danger); }
+    .opt-btn.wrong .opt-letter { background: var(--danger); color: #fff; }
+
+    /* Хронология тапами */
+    .chrono-btn {
+      width: 100%;
+      min-height: 54px;
+      padding: 12px 14px;
+      background: var(--bg-surface-2);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-md);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      text-align: left;
+      font-size: 14.5px;
+    }
+
+    .chrono-btn.picked { border-color: var(--accent); background: var(--accent-soft); }
+    .chrono-btn.correct { border-color: var(--success); background: var(--success-soft); }
+    .chrono-btn.wrong { border-color: var(--danger); background: var(--danger-soft); }
+
+    .chrono-num {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: var(--bg-elevated);
+      color: var(--text-muted);
+      font-weight: 800;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .chrono-btn.picked .chrono-num { background: var(--accent); color: #fff; }
+    .chrono-btn.correct .chrono-num { background: var(--success); color: #fff; }
+    .chrono-btn.wrong .chrono-num { background: var(--danger); color: #fff; }
+
+    .chrono-year {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--accent);
+      background: var(--bg-elevated);
+      padding: 4px 8px;
+      border-radius: 8px;
+      white-space: nowrap;
+    }
+
+    .action-row {
+      display: grid;
+      grid-template-columns: 1fr 2fr;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    /* Сопоставление (match) */
+    .match-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .match-col-label {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .match-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .match-item {
+      width: 100%;
+      min-height: 48px;
+      padding: 11px 12px;
+      background: var(--bg-surface-2);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      text-align: left;
+      font-size: 13.5px;
+      line-height: 1.35;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .match-item.selected { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); }
+    .match-p1 { border-color: #3B82F6; background: rgba(59, 130, 246, 0.14); }
+    .match-p2 { border-color: #A855F7; background: rgba(168, 85, 247, 0.14); }
+    .match-p3 { border-color: #F59E0B; background: rgba(245, 158, 11, 0.14); }
+
+    .match-badge {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      font-size: 12px;
+      font-weight: 800;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    /* Открытый вопрос (open) */
+    .open-box {
+      background: var(--bg-surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      margin: 12px 0;
+      animation: fadeUp 0.2s ease;
+    }
+
+    .open-box ul {
+      padding-left: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 14.5px;
+    }
+
+    .kw { color: var(--accent); font-weight: 700; }
+
+    .eval-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    /* Блок пояснения и дат */
+    .explain-box {
+      margin-top: 14px;
+      padding: 14px;
+      border-radius: var(--radius-md);
+      background: var(--bg-surface-2);
+      border-left: 4px solid var(--accent);
+      font-size: 14px;
+      line-height: 1.45;
+      animation: fadeUp 0.2s ease;
+    }
+
+    .explain-box.ok { border-left-color: var(--success); }
+    .explain-box.bad { border-left-color: var(--danger); }
+
+    .explain-title {
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      margin-bottom: 6px;
+      color: var(--accent);
+    }
+    .explain-box.ok .explain-title { color: var(--success); }
+    .explain-box.bad .explain-title { color: var(--danger); }
+
+    .chrono-correct-list {
+      margin-top: 10px;
+      padding-left: 12px;
+      border-left: 2px solid var(--success);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 13.5px;
+    }
+
+    /* ==========================================================================
+       6. ВКЛАДКА ХРОНОЛОГИЯ (СЕГМЕНТЫ, ЭПОХИ, ЛЕНТА ДАТ)
+       ========================================================================== */
+    .segmented {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 4px;
+      margin-bottom: 16px;
+    }
+
+    .seg-btn {
+      min-height: 38px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+
+    .seg-btn.active { background: var(--accent); color: #fff; }
+
+    .era-card, .mode-card {
+      width: 100%;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      margin-bottom: 12px;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .era-top, .mode-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .era-name, .mode-name {
+      font-size: 15.5px;
+      font-weight: 800;
+    }
+
+    .era-count, .mode-badge {
+      font-size: 12px;
+      font-weight: 800;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      white-space: nowrap;
+    }
+
+    .mode-desc {
+      font-size: 13.5px;
+      color: var(--text-secondary);
+    }
+
+    /* Лента дат */
+    .search-input {
+      width: 100%;
+      min-height: 44px;
+      padding: 10px 14px;
+      border-radius: var(--radius-md);
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      color: var(--text-primary);
+      font-size: 15px;
+      margin-bottom: 10px;
+      outline: none;
+    }
+    .search-input:focus { border-color: var(--accent); }
+
+    .filter-chips {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 10px;
+      margin-bottom: 10px;
+      scrollbar-width: none;
+    }
+    .filter-chips::-webkit-scrollbar { display: none; }
+
+    .chip {
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+    .chip.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+    .timeline-list {
+      padding-left: 14px;
+      border-left: 2px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .tl-item {
+      position: relative;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 11px 13px;
+    }
+
+    .tl-item::before {
+      content: "";
+      position: absolute;
+      left: -21px;
+      top: 15px;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--accent);
+      border: 2px solid var(--bg-app);
+    }
+
+    .tl-date {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--accent);
+      margin-bottom: 2px;
+    }
+
+    .tl-event {
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    /* ==========================================================================
+       7. ОШИБКИ, ИТОГИ, НИЖНЯЯ НАВИГАЦИЯ, МОДАЛКА
+       ========================================================================== */
+    .result-hero {
+      text-align: center;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 24px 16px;
+      margin-bottom: 16px;
+    }
+
+    .result-score {
+      font-size: 40px;
+      font-weight: 900;
+      margin: 6px 0;
+    }
+
+    .error-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      margin-bottom: 10px;
+    }
+
+    .error-q {
+      font-size: 14.5px;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .error-ans {
+      font-size: 13px;
+      color: var(--success);
+      font-weight: 600;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 40px 20px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+    }
+
+    .tab-bar {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 480px;
+      height: calc(var(--tabbar-height) + var(--safe-bottom));
+      padding-bottom: var(--safe-bottom);
+      background: var(--bg-surface);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      z-index: 30;
+    }
+
+    .tab-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      position: relative;
+    }
+
+    .tab-btn.active { color: var(--accent); }
+
+    .tab-badge {
+      position: absolute;
+      top: 6px;
+      right: calc(50% - 22px);
+      min-width: 18px;
+      height: 18px;
+      padding: 0 5px;
+      border-radius: 999px;
+      background: var(--danger);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.65);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 100;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .modal-box {
+      width: 100%;
+      max-width: 350px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .modal-title { font-size: 18px; font-weight: 800; margin-bottom: 8px; }
+    .modal-text { font-size: 14px; color: var(--text-secondary); margin-bottom: 18px; }
+    .modal-actions { display: flex; gap: 10px; }
+
+    .toast {
+      position: fixed;
+      top: calc(var(--safe-top) + 14px);
+      left: 50%;
+      transform: translateX(-50%) translateY(-100px);
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      border: 1px solid var(--border);
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 13.5px;
+      font-weight: 700;
+      box-shadow: var(--shadow);
+      z-index: 120;
+      transition: transform 0.25s ease;
+      max-width: 90%;
+      text-align: center;
+    }
+    .toast.show { transform: translateX(-50%) translateY(0); }
+  </style>
+</head>
+<body>
+
+<div class="app-shell">
+  <header class="top-header">
+    <div class="brand">
+      <div class="brand-logo">ПДД</div>
+      <div class="brand-title">ИстПДД — Билеты CS 1</div>
+    </div>
+    <div class="header-actions">
+      <button class="icon-btn" id="themeBtn" aria-label="Сменить тему" title="Сменить тему"></button>
+      <button class="icon-btn" id="resetBtn" aria-label="Сбросить прогресс" title="Сбросить прогресс">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="main-content" id="mainContent"></main>
+
+  <nav class="tab-bar" id="tabBar">
+    <button class="tab-btn active" data-tab="tickets">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/>
+      </svg>
+      <span>Билеты</span>
+    </button>
+    <button class="tab-btn" data-tab="chrono">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
+      </svg>
+      <span>Хронология</span>
+    </button>
+    <button class="tab-btn" data-tab="modes">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+      </svg>
+      <span>Режимы</span>
+    </button>
+    <button class="tab-btn" data-tab="errors">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>
+      </svg>
+      <span>Ошибки</span>
+      <span class="tab-badge" id="errorBadge" style="display:none">0</span>
+    </button>
+  </nav>
+</div>
+
+<div class="modal-backdrop" id="modalBackdrop">
+  <div class="modal-box">
+    <div class="modal-title" id="modalTitle"></div>
+    <div class="modal-text" id="modalText"></div>
+    <div class="modal-actions" id="modalActions"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============================================================================
+   1. СПРАВОЧНИК ЭПОХ И ЛЕНТА ДАТ
+   ============================================================================ */
+const ERAS = [
+  { id: 'theory', name: 'Теория истории, Древний мир и Средневековье' },
+  { id: 'rus', name: 'Древняя Русь и раздробленность (IX–XIII вв.)' },
+  { id: 'moscow', name: 'Возвышение Москвы и Иван IV (XIV–XVI вв.)' },
+  { id: 'smuta', name: 'Смута и XVII век' },
+  { id: 'peter', name: 'Пётр I и XVIII век' },
+  { id: 'modern', name: 'XIX–XX века (CS 1-X и CS 1-2)' }
+];
+
+const ERA_MAP = Object.fromEntries(ERAS.map(e => [e.id, e.name]));
+
+const TIMELINE_DATA = [
+  { c: 'IX', date: '862 г.', text: 'Призвание варягов (Рюрик) в Новгород — начало государственности на Руси' },
+  { c: 'IX', date: '882 г.', text: 'Поход князя Олега на Киев — объединение Новгорода и Киева (Киевская Русь)' },
+  { c: 'X', date: '945–972 гг.', text: 'Правление князя Святослава Игоревича' },
+  { c: 'X', date: '988 г.', text: 'Крещение Руси князем Владимиром Святым' },
+  { c: 'XI', date: '1019–1054 гг.', text: 'Правление Ярослава Мудрого, издание «Русской правды»' },
+  { c: 'XI', date: '1096 г.', text: 'Начало Крестовых походов в Европе' },
+  { c: 'XI', date: '1097 г.', text: 'Любечский съезд князей («каждый да держит отчину свою»)' },
+  { c: 'XII', date: '1113–1125 гг.', text: 'Правление Владимира Мономаха в Киеве' },
+  { c: 'XII', date: '1125–1157 гг.', text: 'Правление Юрия Долгорукого (Ростово-Суздальский удел; 1147 — упоминание Москвы)' },
+  { c: 'XII', date: '1157 г.', text: 'Перенос столицы Северо-Восточной Руси во Владимир (Андрей Боголюбский)' },
+  { c: 'XIII', date: '1223 г.', text: 'Битва на реке Калке — поражение русско-половецкого войска от монголов' },
+  { c: 'XIII', date: '1236–1263 гг.', text: 'Правление Александра Невского' },
+  { c: 'XIII', date: '1242 г.', text: 'Ледовое побоище на Чудском озере' },
+  { c: 'XIV', date: '1318 г.', text: 'Юрий Данилович — первый московский князь, получивший ярлык на великое княжение' },
+  { c: 'XIV', date: '1325–1340 гг.', text: 'Правление Ивана Калиты; перенос кафедры митрополита в Москву (1325)' },
+  { c: 'XIV', date: '1327 г.', text: 'Подавление восстания против баскака Чолхана в Твери при участии Ивана Калиты' },
+  { c: 'XIV', date: '1380 г.', text: 'Куликовская битва — превращение Москвы в общерусский центр' },
+  { c: 'XV', date: '1480 г.', text: 'Стояние на реке Угре при Иване III — окончание ордынского ига' },
+  { c: 'XV', date: '1487–1503 гг.', text: 'Порубежные войны с Литвой' },
+  { c: 'XV', date: '1492 г.', text: 'Открытие Х. Колумбом американского континента' },
+  { c: 'XV', date: '1497 г.', text: 'Принятие Судебника Ивана III, введение правила Юрьева дня' },
+  { c: 'XVI', date: '1517 г.', text: 'Начало Реформации в Европе (М. Лютер)' },
+  { c: 'XVI', date: '1533 / 1547 гг.', text: 'Воцарение Ивана IV (1533), венчание на царство (1547)' },
+  { c: 'XVI', date: '1549 г.', text: 'Созыв первого Земского собора при Иване IV' },
+  { c: 'XVI', date: '1550 г.', text: 'Создание стрелецких войск при Иване IV' },
+  { c: 'XVI', date: '1551 г.', text: 'Принятие «Стоглава»' },
+  { c: 'XVI', date: '1552 г.', text: 'Взятие и присоединение Казанского ханства' },
+  { c: 'XVI', date: '1556 г.', text: 'Присоединение Астраханского ханства' },
+  { c: 'XVI', date: '1558–1583 гг.', text: 'Ливонская война (итог: потеря крепостей Ям, Нарва, Копорье)' },
+  { c: 'XVI', date: '1565–1572 гг.', text: 'Опричнина Ивана IV' },
+  { c: 'XVI', date: '1581–1598 гг.', text: 'Поход Ермака и присоединение Сибирского ханства (Западная Сибирь)' },
+  { c: 'XVI', date: '1598–1605 гг.', text: 'Царствование Бориса Годунова' },
+  { c: 'XVII', date: '1605–1606 гг.', text: 'Восшествие на престол Лжедмитрия I' },
+  { c: 'XVII', date: '1606–1610 гг.', text: 'Правление Василия Шуйского' },
+  { c: 'XVII', date: '1606–1607 гг.', text: 'Восстание под предводительством Ивана Болотникова' },
+  { c: 'XVII', date: '1607–1608 гг.', text: 'Появление «Тушинского вора» (Лжедмитрия II)' },
+  { c: 'XVII', date: '1609 г.', text: 'Выборгский договор со Швецией; вторжение польских войск Сигизмунда III' },
+  { c: 'XVII', date: '1610–1612 гг.', text: 'Семибоярщина и приглашение на престол королевича Владислава (1610)' },
+  { c: 'XVII', date: '1611 г.', text: 'Созыв Первого ополчения (П. Ляпунов)' },
+  { c: 'XVII', date: '1611–1612 гг.', text: 'Создание Второго ополчения (Минин и Пожарский), освобождение Москвы' },
+  { c: 'XVII', date: '1613–1645 гг.', text: 'Воцарение и правление Михаила Романова' },
+  { c: 'XVII', date: '1632–1634 гг.', text: 'Смоленская война' },
+  { c: 'XVII', date: '1648 г.', text: 'Соляной бунт в Москве' },
+  { c: 'XVII', date: '1649 г.', text: 'Принятие «Соборного уложения» (окончательная отмена Юрьева дня); казнь Карла I в Англии' },
+  { c: 'XVII', date: '1653–1656 гг.', text: 'Церковная реформа патриарха Никона и раскол (старообрядцы)' },
+  { c: 'XVII', date: '1654 / 1667 гг.', text: 'Присоединение Левобережной Украины к России' },
+  { c: 'XVII', date: '1670–1671 гг.', text: 'Восстание под предводительством Степана Разина' },
+  { c: 'XVII', date: '1682–1689 гг.', text: 'Царствование Петра I и Ивана V при регентстве Софьи; стрелецкий бунт (1682)' },
+  { c: 'XVII', date: '1695–1696 гг.', text: 'Азовские походы Петра I (взятие Азова — 1696)' },
+  { c: 'XVIII', date: '1700–1721 гг.', text: 'Северная война (1700 — Нарва, 1709 — Полтава)' },
+  { c: 'XVIII', date: '1705 г.', text: 'Введение рекрутских наборов Петром I' },
+  { c: 'XVIII', date: '1711 г.', text: 'Прутский поход Петра I' },
+  { c: 'XVIII', date: '1714 г.', text: 'Указ Петра I «О единонаследии»' },
+  { c: 'XVIII', date: '1718–1721 гг.', text: 'Создание коллегий вместо приказов' },
+  { c: 'XVIII', date: '1730 г.', text: 'Воцарение Анны Иоанновны по приглашению Верховного Тайного совета' },
+  { c: 'XVIII', date: '1756–1763 гг.', text: 'Семилетняя война' },
+  { c: 'XVIII', date: '1775 г.', text: 'Губернская и судебная реформа Екатерины II (сословные суды)' },
+  { c: 'XVIII', date: '1783 г.', text: 'Присоединение Крыма к Российской империи' },
+  { c: 'XVIII', date: '1785 г.', text: '«Жалованная грамота на вольности дворянству» Екатерины II' },
+  { c: 'XVIII', date: '1799 г.', text: 'Итальянский и Швейцарский походы А.В. Суворова' },
+  { c: 'XIX', date: '1801 г.', text: 'Запрет Александра I передавать государственных крестьян в частные руки' },
+  { c: 'XIX', date: '1803 г.', text: 'Указ о вольных хлебопашцах' },
+  { c: 'XIX', date: '1805 г.', text: 'Битва при Аустерлице' },
+  { c: 'XIX', date: '1810–1816 гг.', text: 'Создание военных поселений' },
+  { c: 'XIX', date: '1812 г.', text: 'Бородинская битва (август) и битва под Малоярославцем (октябрь)' },
+  { c: 'XIX', date: '1837–1841 гг.', text: 'Реформа государственных крестьян П.Д. Киселёва' },
+  { c: 'XIX', date: '1861 г.', text: 'Отмена крепостного права (Александр II)' },
+  { c: 'XIX', date: '1860–1880-е гг.', text: 'Присоединение Средней Азии к Российской империи' },
+  { c: 'XX', date: '1905–1907 гг.', text: 'Первая русская революция' },
+  { c: 'XX', date: '1914–1918 гг.', text: 'Первая мировая война (Болгария в Четверном союзе с 1915 г.)' },
+  { c: 'XX', date: 'Октябрь 1917 г.', text: 'Создание ВРК в Петрограде, Октябрьская революция' },
+  { c: 'XX', date: '1918 г.', text: 'Введение продовольственной диктатуры («военный коммунизм»)' }
+];
+
+/* ============================================================================
+   2. ЕДИНЫЙ БАНК УНИКАЛЬНЫХ ВОПРОСОВ (Q_BANK)
+   ============================================================================ */
+const Q_BANK = {
+  // --- CS 1-1 ---
+  q_civ: {
+    type: 'choice', era: 'theory',
+    q: 'Автором цивилизационного подхода к изучению исторического процесса считают:',
+    opts: ['Геродота', 'Моргана', 'Шпенглера', 'Спенсера'],
+    ans: 2,
+    exp: 'Освальд Шпенглер (наряду с Н.Я. Данилевским и А. Тойнби) — один из главных авторов цивилизационного подхода.'
+  },
+  q_eurasia: {
+    type: 'choice', era: 'theory',
+    q: 'Ученые, настаивавшие на особом пути развития России, вследствие промежуточного положения между Европой и Азией, назывались:',
+    opts: ['славянофилы', 'западники', 'евроазиатцы', 'панслависты'],
+    ans: 2,
+    exp: 'Евразийство (1920-е гг.) рассматривало Россию-Евразию как особую цивилизацию между Европой и Азией.'
+  },
+  q_slavs_area: {
+    type: 'choice', era: 'rus',
+    q: 'Основной частью ареала расселения славян в начале I тыс. н.э. была:',
+    opts: ['Центральная и Восточная Европа', 'Средняя Азия', 'Западная Европа', 'полуостров Индостан'],
+    ans: 0,
+    exp: 'Прародина и основной ареал расселения славян находились в Центральной и Восточной Европе (бассейны Вислы, Одера, Днепра).'
+  },
+  q_threat9: {
+    type: 'choice', era: 'rus',
+    q: 'Главная внешняя угроза для славянских племён к IX веку:',
+    opts: ['Византия', 'кочевые племена', 'Литва', 'Польша'],
+    ans: 1,
+    exp: 'Хазары, а позже печенеги и половцы представляли постоянную угрозу из степей.'
+  },
+  q_rurik9: {
+    type: 'choice', era: 'rus',
+    q: 'Появление в славянских землях норманнов во главе с Рюриком относится к:',
+    opts: ['XI век', 'X век', 'IX век', 'XII век'],
+    ans: 2,
+    exp: 'Призвание варягов во главе с Рюриком в Новгород датируется 862 годом (IX век).'
+  },
+  q_christ: {
+    type: 'choice', era: 'rus',
+    q: 'Значение принятия христианства на Руси в:',
+    opts: ['образовании древнерусского государства', 'установлении широких внешнеполитических связей', 'победе над хазарами', 'ликвидации монголо-татарского ига'],
+    ans: 1,
+    exp: 'Крещение Руси в 988 г. укрепило международный авторитет и открыло широкие дипломатические и культурные связи с Византией и христианской Европой.'
+  },
+  q_moscow_open: {
+    type: 'open', era: 'moscow',
+    q: 'Перечислите причины возвышения Москвы.',
+    theses: [
+      '<span class="kw">Географический фактор:</span> перекрёсток речных и сухопутных торговых путей, защита лесами и соседними княжествами от набегов со степи — приток населения.',
+      '<span class="kw">Гибкая политика с Ордой:</span> Иван Калита (1325–1340) получил ярлык на великое княжение и право сбора дани, обеспечив «великую тишину».',
+      '<span class="kw">Поддержка Церкви:</span> перенос кафедры митрополита из Владимира в Москву в <span class="kw">1325 г.</span> (митрополит Пётр).',
+      '<span class="kw">Династическая стабильность:</span> отсутствие дробления и острых междоусобиц в московской династии в XIV веке.'
+    ]
+  },
+  q_chrono_ivan4_ext: {
+    type: 'chrono', era: 'moscow',
+    q: 'Расположите события в хронологическом порядке:',
+    items: [
+      { text: 'порубежные войны с Литвой', year: '1487–1503 гг.' },
+      { text: 'присоединение Казанского ханства', year: '1552 г.' },
+      { text: 'присоединение Астраханского ханства', year: '1556 г.' },
+      { text: 'Ливонская война', year: '1558–1583 гг.' }
+    ],
+    exp: 'Сначала войны с Литвой при Иване III, затем восточные походы Ивана IV (Казань 1552, Астрахань 1556) и западная Ливонская война (1558).'
+  },
+  q_chrono_smuta1: {
+    type: 'chrono', era: 'smuta',
+    q: 'Расположите события в хронологическом порядке:',
+    items: [
+      { text: 'воцарение Василия Шуйского', year: '1606 г.' },
+      { text: 'появление «Тушинского вора»', year: '1607–1608 гг.' },
+      { text: 'вторжение польских войск Сигизмунда III', year: '1609 г.' },
+      { text: 'созыв первого ополчения', year: '1611 г.' }
+    ],
+    exp: 'Шуйский (1606) → Лжедмитрий II в Тушино (1607–1608) → открытая интервенция Польши (1609) → Первое ополчение (1611).'
+  },
+  q_edinonasledie: {
+    type: 'choice', era: 'peter',
+    q: 'Указ Петра I «О единонаследии» (1714 г.) требовал:',
+    opts: ['назначать наследника престола', 'пожизненной службы детей дворянских', 'отменить сословные привилегии', 'отменить пост патриарха'],
+    ans: 1,
+    exp: 'Указ 1714 г. запрещал дробить имения между сыновьями — землю получал один наследник, а остальные дворянские дети были обязаны нести пожизненную военную или гражданскую службу.'
+  },
+
+  // --- CS 1-2 ---
+  q_geodet: {
+    type: 'choice', era: 'theory',
+    q: 'Автором теории географического детерминизма в историческом процессе считают:',
+    opts: ['Маркса', 'Моргана', 'Монтескье', 'Шпенглера'],
+    ans: 2,
+    exp: 'Шарль Луи Монтескье обосновал влияние климата, рельефа и географии на законы и строй государств.'
+  },
+  q_east_open: {
+    type: 'open', era: 'theory',
+    q: 'Назовите основные принципы устройства «восточных обществ» в древности (Древний Египет, Месопотамия).',
+    theses: [
+      '<span class="kw">Восточная деспотия</span> — неограниченная, часто сакрализованная власть правителя (фараона, царя).',
+      '<span class="kw">Государственная собственность</span> на землю и воду (ирригационная экономика требовала централизованного управления).',
+      'Разветвлённый <span class="kw">бюрократический аппарат</span> чиновников и жречества.',
+      'Подчинение личности государству и сельской общине, отсутствие гражданских прав в античном смысле.'
+    ]
+  },
+  q_rurik_start: {
+    type: 'choice', era: 'rus',
+    q: 'Начало государственности на Руси связано с именем:',
+    opts: ['Ярослава Мудрого', 'Рюрика', 'Ивана Калиты', 'Владимира Святого'],
+    ans: 1,
+    exp: 'С призвания Рюрика в 862 г. летописи связывают основание правящей династии и начало русской государственности.'
+  },
+  q_early_ma: {
+    type: 'choice', era: 'theory',
+    q: 'Эпоха «раннего Средневековья» характеризуется:',
+    opts: ['ростом промышленности', 'ростом торговли', 'переходом к рыночной экономике', 'переходом к натуральному хозяйству'],
+    ans: 3,
+    exp: 'После падения Западной Римской империи (476 г.) города и торговля пришли в упадок, основой стало замкнутое аграрное натуральное хозяйство.'
+  },
+  q_kulikovo: {
+    type: 'choice', era: 'moscow',
+    q: 'Победа в Куликовской битве привела:',
+    opts: ['к ликвидации ордынского ига', 'прекращению наступления крестоносцев', 'превращению Москвы в общерусский центр', 'присоединению Новгорода и Твери'],
+    ans: 2,
+    exp: 'Куликовская битва (1380 г.) не отменила иго (оно пало в 1480 г.), но доказала возможность победы и закрепила за Москвой роль общерусского центра.'
+  },
+  q_livonia16: {
+    type: 'choice', era: 'moscow',
+    q: 'В XVI веке Россия принимала участие в:',
+    opts: ['Азовских походах', 'Смоленской войне', 'Ливонской войне', 'Семилетней войне'],
+    ans: 2,
+    exp: 'Ливонская война шла в 1558–1583 гг. (XVI в.). Смоленская — XVII в., Азовские походы — конец XVII в., Семилетняя — XVIII в.'
+  },
+  q_chrono_smuta2: {
+    type: 'chrono', era: 'smuta',
+    q: 'Расположите события в хронологическом порядке:',
+    items: [
+      { text: 'восшествие на престол Б. Годунова', year: '1598 г.' },
+      { text: 'восшествие на престол В. Шуйского', year: 'май 1606 г.' },
+      { text: 'восстание под предводительством И. Болотникова', year: '1606–1607 гг.' },
+      { text: 'вторжение польских войск Сигизмунда III', year: '1609 г.' }
+    ],
+    exp: 'Годунов (1598) → Шуйский (май 1606) → восстание Болотникова против Шуйского (лето 1606–1607) → вторжение Польши (1609).'
+  },
+  q_nikon: {
+    type: 'choice', era: 'smuta',
+    q: 'Патриарх Никон инициировал:',
+    opts: ['создание Святейшего Синода', 'принятие Стоглава', 'секуляризацию церковных земель', 'проведение церковной реформы'],
+    ans: 3,
+    exp: 'В 1653–1656 гг. Никон провёл реформу по греческим образцам, вызвавшую церковный раскол.'
+  },
+  q_rekrut: {
+    type: 'choice', era: 'peter',
+    q: 'Военная реформа Петра I предусматривала введение:',
+    opts: ['рекрутских наборов', 'создание дворянского ополчения', 'стрелецких войск', 'введение всеобщей воинской повинности'],
+    ans: 0,
+    exp: 'С 1705 г. рекрутская повинность стала основой регулярной армии России (всеобщая повинность введена только в 1874 г. при Александре II).'
+  },
+  q_chrono_peasants19: {
+    type: 'chrono', era: 'modern',
+    q: 'Расставьте события в хронологическом порядке:',
+    items: [
+      { text: 'указ о вольных хлебопашцах', year: '1803 г.' },
+      { text: 'создание военных поселений', year: '1810–1816 гг.' },
+      { text: 'реформа государственных крестьян Киселёва', year: '1837–1841 гг.' },
+      { text: 'отмена крепостного права', year: '1861 г.' }
+    ],
+    exp: 'Александр I (1803, 1810–1816) → Николай I (Киселёв, 1837–1841) → Александр II (отмена крепостного права, 1861).'
+  },
+
+  // --- CS 1-3 ---
+  q_form_marx: {
+    type: 'choice', era: 'theory',
+    q: 'Автором формационного подхода к изучению исторического процесса считают:',
+    opts: ['Маркса', 'Гумилёва', 'Шпенглера', 'Макиавелли'],
+    ans: 0,
+    exp: 'Карл Маркс выделил смену общественно-экономических формаций на основе развития производительных сил и производственных отношений.'
+  },
+  q_polis_open: {
+    type: 'open', era: 'theory',
+    q: 'Назовите основные принципы устройства полиса в античном обществе.',
+    theses: [
+      '<span class="kw">Полис</span> — город-государство и одновременно коллектив полноправных граждан.',
+      'Тесная связь <span class="kw">гражданства</span> с правом владения землёй и обязанностью защищать полис в ополчении.',
+      '<span class="kw">Самоуправление граждан:</span> Народное собрание, совет, выборность и подотчётность должностных лиц.',
+      '<span class="kw">Частная собственность</span>, развитое товарное хозяйство и ремесло; наличие рабства и неполноправных жителей (метеков).'
+    ]
+  },
+  q_rome: {
+    type: 'choice', era: 'theory',
+    q: 'Древнеримское общество делилось на:',
+    opts: ['плебеев и патрициев', 'метеков и илотов', 'герцогов и баронов', 'кшатриев и шудр'],
+    ans: 0,
+    exp: 'Патриции (родовая знать) и плебеи (свободное незнатное население) — сословия Древнего Рима.'
+  },
+  q_state9: {
+    type: 'choice', era: 'rus',
+    q: 'Древнерусское государство возникает в:',
+    opts: ['XI век', 'X век', 'IX век', 'XII век'],
+    ans: 2,
+    exp: '862 г. (призвание варягов) и 882 г. (объединение Новгорода и Киева князем Олегом) — IX век.'
+  },
+  q_moscow_steppe: {
+    type: 'choice', era: 'moscow',
+    q: 'Причиной возвышения Москвы в XIII–XIV вв. было:',
+    opts: ['деятельность Ярослава Мудрого', 'отсутствие границ со «степью»', 'введение республиканского правления', 'поддержка европейских стран'],
+    ans: 1,
+    exp: 'Москва располагалась в центре лесной зоны и не граничила напрямую со степью, что снижало ущерб от набегов.'
+  },
+  q_yuri_yarlyk: {
+    type: 'choice', era: 'moscow',
+    q: 'Первым московским князем, получившим ярлык на «великое княжение», был:',
+    opts: ['Иван Калита', 'Александр Невский', 'Дмитрий Донской', 'Юрий Данилович'],
+    ans: 3,
+    exp: 'Ловушка! Юрий Данилович получил ярлык в 1318 г. (женившись на сестре хана Узбека Кончаке), на 10 лет раньше Ивана Калиты (1328 г.).'
+  },
+  q_ugra: {
+    type: 'choice', era: 'moscow',
+    q: 'При Иване III произошло:',
+    opts: ['Ледовое побоище', 'Куликовская битва', 'Битва при Калке', 'Стояние на Угре'],
+    ans: 3,
+    exp: 'Стояние на реке Угре в 1480 г. при Иване III положило конец ордынскому игу.'
+  },
+  q_chrono_smuta3: {
+    type: 'chrono', era: 'smuta',
+    q: 'Расположите события в хронологическом порядке:',
+    items: [
+      { text: 'избрание царём Бориса Годунова', year: '1598 г.' },
+      { text: 'восшествие на престол Лжедмитрия I', year: '1605 г.' },
+      { text: 'восшествие на престол Василия Шуйского', year: '1606 г.' },
+      { text: 'приглашение на российский престол Владислава', year: '1610 г.' }
+    ],
+    exp: 'Годунов (1598) → Лжедмитрий I (1605) → Шуйский (1606) → Семибоярщина и приглашение Владислава (1610).'
+  },
+  q_chrono_wars18: {
+    type: 'chrono', era: 'peter',
+    q: 'Расположите события в хронологическом порядке:',
+    items: [
+      { text: 'Азовские походы', year: '1695–1696 гг.' },
+      { text: 'Северная война', year: '1700–1721 гг.' },
+      { text: 'Семилетняя война', year: '1756–1763 гг.' },
+      { text: 'присоединение Крыма', year: '1783 г.' }
+    ],
+    exp: 'Пётр I (Азов 1695–1696, Северная война 1700–1721) → Елизавета Петровна (Семилетняя 1756–1763) → Екатерина II (Крым 1783).'
+  },
+  q_alex1_ban: {
+    type: 'choice', era: 'modern',
+    q: 'Александр I запретил:',
+    opts: ['покупать монастырям новые земли', 'жениться дворянам пока не получат образование', 'отпускать крестьян на свободу', 'передавать государственных крестьян в частные руки'],
+    ans: 3,
+    exp: 'В 1801 г. Александр I прекратил практику раздачи государственных крестьян в частную собственность помещикам.'
+  },
+
+  // --- CS 1-4 ---
+  q_slavophils: {
+    type: 'choice', era: 'theory',
+    q: 'Какая идея воззрения поддерживала православие и самобытный путь Руси?',
+    opts: ['Западники', 'Славянофилы', 'Анти-западники', 'Либералы'],
+    ans: 1,
+    exp: 'Славянофилы (Хомяков, Аксаковы, Киреевские) видели основу самобытности России в православии и крестьянской общине.'
+  },
+  q_slavs_soc: {
+    type: 'choice', era: 'rus',
+    q: 'Общественный строй восточных славян до образования государства:',
+    opts: ['общины', 'княжества', 'полисы', 'феодальные королевства'],
+    ans: 0,
+    exp: 'Основой общественного строя славян была соседская (территориальная) община — вервь.'
+  },
+  q_vassal_open: {
+    type: 'open', era: 'theory',
+    q: 'В чём заключалась суть вассального правления в Средневековье в Европе?',
+    theses: [
+      'Система <span class="kw">феодальной лестницы</span>: король → герцоги/графы → бароны/маркизы → рыцари.',
+      'Договорные отношения <span class="kw">«сеньор — вассал»</span>: сеньор передаёт землю (феод) и защиту, вассал приносит клятву верности и несёт военную службу.',
+      'Главный принцип раздробленности: <span class="kw">«вассал моего вассала — не мой вассал»</span> (прямое подчинение только непосредственному сеньору).'
+    ]
+  },
+  q_chrono_orda: {
+    type: 'chrono', era: 'moscow',
+    q: 'Расположите события в хронологическом порядке:',
+    items: [
+      { text: 'Битва на Калке', year: '1223 г.' },
+      { text: 'Ледовое побоище', year: '1242 г.' },
+      { text: 'Куликовская битва', year: '1380 г.' },
+      { text: 'Стояние на Угре', year: '1480 г.' }
+    ],
+    exp: 'Калка (1223) → Ледовое побоище (1242) → Куликовская битва (1380) → Стояние на Угре (1480).'
+  },
+  q_smerds: {
+    type: 'choice', era: 'rus',
+    q: 'Кто из перечисленных являются лично зависимыми (или зависимым крестьянским населением)?',
+    opts: ['дворяне', 'отроки', 'смерды', 'бояре'],
+    ans: 2,
+    exp: 'Смерды — категория крестьян Древней Руси, зависимых от князя/феодала (в отличие от свободных служилых бояр, дворян и младших дружинников-отроков).'
+  },
+  q_streltsy: {
+    type: 'choice', era: 'moscow',
+    q: 'Что произошло при Иване IV?',
+    opts: ['создал стрелецкие войска', 'создал гвардейские войска', 'ввёл всеобщую воинскую повинность', 'ввёл рекрутские наборы'],
+    ans: 0,
+    exp: 'В 1550 г. в ходе военной реформы Избранной рады Иван IV создал постоянное стрелецкое войско.'
+  },
+  q_swedes_smuta: {
+    type: 'choice', era: 'smuta',
+    q: 'Почему шведы вторглись в Россию во время Смуты?',
+    opts: ['хотели сразу захватить всю Россию', 'гнались за войсками Польши', 'хотели посадить на престол своего человека', 'пришли по просьбе России'],
+    ans: 3,
+    exp: 'По Выборгскому договору 1609 г. царь Василий Шуйский сам пригласил шведское войско Делагарди для борьбы против Тушинского вора (Лжедмитрия II) в обмен на крепость Корелу.'
+  },
+  q_chrono_17c: {
+    type: 'chrono', era: 'smuta',
+    q: 'Расположите события в хронологическом порядке:',
+    items: [
+      { text: 'воцарение Михаила Романова', year: '1613 г.' },
+      { text: 'принятие «Соборного уложения»', year: '1649 г.' },
+      { text: 'присоединение Левобережной Украины к России', year: '1654 / 1667 гг.' },
+      { text: 'царствование Петра I и Ивана V при регентстве царевны Софьи', year: '1682–1689 гг.' }
+    ],
+    exp: 'Михаил Романов (1613) → Соборное уложение (1649) → Левобережная Украина (1654/1667) → регентство Софьи (1682–1689).'
+  },
+
+  // --- CS 1-5 (уникальный №10) ---
+  q_chrono_peter_wars: {
+    type: 'chrono', era: 'peter',
+    q: 'Расставьте события в хронологическом порядке:',
+    items: [
+      { text: 'Взятие Азова', year: '1696 г.' },
+      { text: 'Поражение под Нарвой', year: '1700 г.' },
+      { text: 'Полтавская битва', year: '1709 г.' },
+      { text: 'Прутский поход', year: '1711 г.' }
+    ],
+    exp: 'Азов (1696) → Нарва (1700) → Полтава (1709) → Прутский поход против Турции (1711).'
+  },
+
+  // --- CS 1-6 ---
+  q_form_civ_open: {
+    type: 'open', era: 'theory',
+    q: 'В чём смысл изучения истории с позиций формационной и цивилизационной теорий развития?',
+    theses: [
+      '<span class="kw">Формационный подход (К. Маркс):</span> история — единый линейный прогресс, смена 5 формаций (первобытная → рабовладельческая → феодальная → капиталистическая → коммунистическая). Главный двигатель — экономика (базис) и классовая борьба.',
+      '<span class="kw">Цивилизационный подход (Данилевский, Шпенглер, Тойнби):</span> история — развитие множества самобытных локальных цивилизаций, проходящих циклы (рождение, расцвет, упадок). Главное — культура, религия, менталитет и география.'
+    ]
+  },
+  q_greece_econ: {
+    type: 'choice', era: 'theory',
+    q: 'Что составляло основу хозяйственной жизни в Древней Греции?',
+    opts: ['ремесло (и морская торговля)', 'кочевое скотоводство', 'выращивание пшеницы и захват степей', 'ирригационное земледелие'],
+    ans: 0,
+    exp: 'Из-за горного рельефа и дефицита пахотных земель основу греческого полиса составляли ремесло, мореплавание, торговля, виноградарство и оливководство.'
+  },
+  q_chrono_princes1: {
+    type: 'chrono', era: 'rus',
+    q: 'Расположите в хронологическом порядке:',
+    items: [
+      { text: 'правление Святослава', year: '945/964–972 гг.' },
+      { text: 'княжеский съезд (Любечский)', year: '1097 г.' },
+      { text: 'правление Александра Невского', year: '1236–1263 гг.' },
+      { text: 'правление Ивана Калиты', year: '1325–1340 гг.' }
+    ],
+    exp: 'Святослав (X в.) → Любечский съезд (1097) → Александр Невский (XIII в.) → Иван Калита (XIV в.).'
+  },
+  q_zemsky: {
+    type: 'choice', era: 'moscow',
+    q: 'Что ввёл Иван IV?',
+    opts: ['земский собор', 'священный синод', 'сенат', 'боярская дума'],
+    ans: 0,
+    exp: 'Первый Земский собор (сословно-представительный орган) был созван Иваном IV в 1549 г.'
+  },
+  q_livonia_res: {
+    type: 'choice', era: 'moscow',
+    q: 'Какой итог Ливонской войны (1558–1583)?',
+    opts: ['выход России к Чёрному морю', 'потеря Каспийского побережья', 'потеря Смоленска и Чернигова', 'потеря крепостей Ям, Нарва, Копорье'],
+    ans: 3,
+    exp: 'По Плюсскому перемирию 1583 г. со Швецией Россия потеряла крепости Ям, Копорье, Ивангород и Нарву (выход к Балтике).'
+  },
+  q_yuriev_cancel: {
+    type: 'choice', era: 'smuta',
+    q: 'Где закреплялась окончательная отмена Юрьева дня?',
+    opts: ['Русская правда', 'Судебник 1497 г.', 'Стоглав', 'Соборное уложение 1649 г.'],
+    ans: 3,
+    exp: 'Соборное уложение 1649 г. царя Алексея Михайловича ввело бессрочный сыск беглых и окончательно закрепостило крестьян.'
+  },
+  q_chrono_17c_b: {
+    type: 'chrono', era: 'smuta',
+    q: 'Расположите в хронологическом порядке:',
+    items: [
+      { text: 'правление Михаила Романова', year: '1613–1645 гг.' },
+      { text: 'принятие Соборного уложения', year: '1649 г.' },
+      { text: 'присоединение Левобережной Украины', year: '1654 / 1667 гг.' },
+      { text: 'правление Петра I', year: '1682/1689–1725 гг.' }
+    ],
+    exp: 'Михаил Романов (1613) → Соборное уложение (1649) → Левобережная Украина (1654/1667) → Пётр I (с 1682).'
+  },
+  q_kollegii: {
+    type: 'choice', era: 'peter',
+    q: 'Органы государственной власти, созданные Петром I и осуществляющие непосредственное управление страной, назывались:',
+    opts: ['министерства', 'коллегии', 'приказы', 'тайные комитеты'],
+    ans: 1,
+    exp: 'В 1718–1721 гг. Пётр I заменил устаревшие приказы системой коллегий.'
+  },
+
+  // --- CS 1-7 ---
+  q_danilevsky: {
+    type: 'choice', era: 'theory',
+    q: 'Цивилизационный подход стал формироваться в российской исторической науке середины XIX века благодаря трудам:',
+    opts: ['В. Татищева', 'Н. Данилевского', 'С. Соловьёва', 'Н. Карамзина'],
+    ans: 1,
+    exp: 'Н.Я. Данилевский в книге «Россия и Европа» (1869) разработал теорию культурно-исторических типов.'
+  },
+  q_egypt_land: {
+    type: 'choice', era: 'theory',
+    q: 'Основной формой земельной собственности в Др. Египте и других государствах «восточного» типа развития была:',
+    opts: ['общинная собственность', 'аристократическая собственность', 'частная собственность', 'государственная собственность'],
+    ans: 3,
+    exp: 'Вся земля в восточных деспотиях юридически принадлежала государству (правителю).'
+  },
+  q_franks: {
+    type: 'choice', era: 'theory',
+    q: 'Ведущим государством европейско-христианского мира в эпоху раннего Средневековья было:',
+    opts: ['Королевство франков', 'Королевство испанцев', 'Королевство Италии', 'Королевство Германия'],
+    ans: 0,
+    exp: 'Франкское государство (с V в., расцвет при Карле Великом в 800 г.) стало ядром Западной Европы.'
+  },
+  q_rus_causes_open: {
+    type: 'open', era: 'rus',
+    q: 'Назовите основные причины образования Древнерусского государства (с краткой характеристикой).',
+    theses: [
+      '<span class="kw">Экономические:</span> переход к пашенному земледелию, рост ремесла и торговли (путь «из варяг в греки»), появление прибавочного продукта.',
+      '<span class="kw">Социальные:</span> распад родовой общины на соседскую (вервь), имущественное расслоение, выделение княжеской дружины и знати.',
+      '<span class="kw">Внешнеполитические:</span> необходимость объединения племенных союзов для защиты от набегов кочевников (хазар, печенегов) и охраны торговых путей.',
+      '<span class="kw">Политические:</span> призвание варягов (<span class="kw">862 г.</span>) и объединение Новгорода и Киева князем Олегом (<span class="kw">882 г.</span>).'
+    ]
+  },
+  q_kalka: {
+    type: 'choice', era: 'rus',
+    q: 'Битва на реке Калке:',
+    opts: [
+      'в 1240 г. закончилась победой войск Александра Невского',
+      'в 1328 г. закончилась победой войск Ивана Калиты',
+      'в 1223 г. закончилась поражением русско-половецкого войска',
+      'в 1238 г. закончилась поражением владимирской дружины'
+    ],
+    ans: 2,
+    exp: '31 мая 1223 г. первое столкновение русско-половецких сил с монголами (Субэдэй и Джэбэ) закончилось поражением из-за несогласованности князей.'
+  },
+  q_chrono_ivan4_int: {
+    type: 'chrono', era: 'moscow',
+    q: 'Расположите в хронологическом порядке события XVI века:',
+    items: [
+      { text: 'воцарение Ивана IV', year: '1533 / 1547 гг.' },
+      { text: 'взятие Казани', year: '1552 г.' },
+      { text: 'начало Ливонской войны', year: '1558 г.' },
+      { text: 'введение «опричнины»', year: '1565 г.' }
+    ],
+    exp: 'Воцарение Ивана IV (1533/1547) → Казань (1552) → Ливонская война (1558) → опричнина (1565).'
+  },
+  q_prikazy: {
+    type: 'choice', era: 'moscow',
+    q: 'Центральные исполнительные органы власти в Российском государстве XVI–XVII веков назывались:',
+    opts: ['думами', 'приказами', 'земствами', 'управами'],
+    ans: 1,
+    exp: 'Приказная система сложилась при Иване IV и действовала до реформ Петра I.'
+  },
+  q_manuf: {
+    type: 'choice', era: 'smuta',
+    q: 'Новым явлением в экономическом развитии России XVII века было:',
+    opts: ['установление пожилого налога', 'начало промышленного переворота', 'введение подушной подати', 'появление мануфактур'],
+    ans: 3,
+    exp: 'В XVII в. появились первые мануфактуры (Тульские, Каширские заводы) и начал складываться всероссийский рынок.'
+  },
+  q_gramota: {
+    type: 'choice', era: 'peter',
+    q: '«Жалованная грамота на вольности дворянству» (1785 г.) вводила/закрепляла в России:',
+    opts: ['отмену сословных различий', 'отмену «Табеля о рангах»', 'отмену обязательной службы', 'отмену «Юрьева дня»'],
+    ans: 2,
+    exp: 'Екатерина II подтвердила и расширила права дворянства, освободив его от обязательной службы, телесных наказаний и податей.'
+  },
+
+  // --- CS 1-8 ---
+  q_match_hist: {
+    type: 'match', era: 'theory',
+    q: 'Укажите соответствие между известным российским историком и направлением его исследования:',
+    pairs: [
+      { left: 'В.Н. Татищев', right: 'основоположник «дворянской» исторической науки, предпринявший попытку создать первый обобщающий труд по истории' },
+      { left: 'Н.М. Карамзин', right: 'автор «Истории государства Российского», считавший, что решающую роль в истории играют великие люди' },
+      { left: 'М.Н. Покровский', right: 'один из основоположников советской исторической науки' }
+    ],
+    exp: 'Татищев — XVIII в. (первый обобщающий труд), Карамзин — нач. XIX в. («История государства Российского»), Покровский — 1920-е гг. (советская школа).'
+  },
+  q_kiev_oleg: {
+    type: 'choice', era: 'rus',
+    q: 'К истории Киевской Руси относится…',
+    opts: ['поход князя Олега на Киев', 'начало Великого переселения народов', 'первое летописное упоминание о Москве', 'битва на р. Калке'],
+    ans: 0,
+    exp: 'Поход Олега в 882 г. — начало Киевской Руси. Упоминание Москвы (1147) и Калка (1223) относятся уже к периоду раздробленности.'
+  },
+  q_pravda_first: {
+    type: 'choice', era: 'rus',
+    q: 'Раньше других произошло издание:',
+    opts: ['Судебника', 'Стоглава', 'Соборного уложения', '«Русской правды»'],
+    ans: 3,
+    exp: '«Русская правда» — XI в. (Ярослав Мудрый), Судебник — 1497 г., Стоглав — 1551 г., Соборное уложение — 1649 г.'
+  },
+  q_dolgoruky: {
+    type: 'choice', era: 'rus',
+    q: 'Удел Юрия Долгорукого находился в:',
+    opts: ['Киеве', 'Москве', 'Ростове', 'Чернигове'],
+    ans: 2,
+    exp: 'Юрий Долгорукий (младший сын Владимира Мономаха) получил в удел Ростово-Суздальскую землю.'
+  },
+  q_cholkhan: {
+    type: 'choice', era: 'moscow',
+    q: 'Активную помощь оказал татарам в подавлении восстания против баскака Чолхана в Твери в 1327 году:',
+    opts: ['Даниил Московский', 'Юрий Долгорукий', 'Иван Калита', 'Олег Рязанский'],
+    ans: 2,
+    exp: 'За подавление Тверского восстания 1327 г. хан Узбек передал Ивану Калите ярлык на великое княжение (1328 г.) и право сбора дани.'
+  },
+  q_centr_names: {
+    type: 'choice', era: 'moscow',
+    q: 'С централизацией русских земель в XIV–XV вв. связаны имена:',
+    opts: ['Дмитрия Донского, Владимира I', 'Василия Тёмного, Ивана Калиты', 'Ярослава Мудрого, Ивана III', 'Василия Косого, Владимира Мономаха'],
+    ans: 1,
+    exp: 'Только в паре Василий Тёмный и Иван Калита оба князя относятся к XIV–XV вв. (Владимир I, Ярослав Мудрый и Мономах — X–XII вв.).'
+  },
+  q_fp16_open: {
+    type: 'open', era: 'moscow',
+    q: 'Назовите основные направления внешней политики России в XVI веке и важнейшие события.',
+    theses: [
+      '<span class="kw">Восточное (Поволжье и Сибирь):</span> взятие Казани (<span class="kw">1552</span>), присоединение Астрахани (<span class="kw">1556</span>), поход Ермака и освоение Западной Сибири (<span class="kw">1581–1585</span>).',
+      '<span class="kw">Западное (выход к Балтике):</span> войны с Литвой (взятие Смоленска 1514), Ливонская война (<span class="kw">1558–1583</span> — окончилась поражением).',
+      '<span class="kw">Южное (оборона от Крыма):</span> строительство Большой засечной черты, победа при Молодях (<span class="kw">1572</span>).'
+    ]
+  },
+  q_chrono_smuta4: {
+    type: 'chrono', era: 'smuta',
+    q: 'Расположите в хронологическом порядке:',
+    items: [
+      { text: 'царствование Бориса Годунова', year: '1598–1605 гг.' },
+      { text: 'правление Василия Шуйского', year: '1606–1610 гг.' },
+      { text: 'семибоярщина', year: '1610–1612 гг.' },
+      { text: 'создание второго ополчения', year: '1611–1612 гг.' }
+    ],
+    exp: 'Годунов (1598) → Шуйский (1606) → Семибоярщина (1610) → Второе ополчение Минина и Пожарского (1611–1612).'
+  },
+  q_first_rom: {
+    type: 'choice', era: 'smuta',
+    q: 'К правлению первых Романовых НЕ относится:',
+    opts: ['церковная реформа', 'Ливонская война', 'принятие Соборного уложения', 'присоединение Левобережной Украины'],
+    ans: 1,
+    exp: 'Ливонская война (1558–1583) шла при Иване IV из династии Рюриковичей.'
+  },
+  q_chrono_17c_ext: {
+    type: 'chrono', era: 'smuta',
+    q: 'Расположите события в хронологическом порядке:',
+    items: [
+      { text: 'присоединение Сибирского ханства', year: '1581–1598 гг.' },
+      { text: 'Смоленская война', year: '1632–1634 гг.' },
+      { text: 'присоединение Левобережной Украины', year: '1654 / 1667 гг.' },
+      { text: 'восстание Степана Разина', year: '1670–1671 гг.' }
+    ],
+    exp: 'Сибирское ханство (кон. XVI в.) → Смоленская война (1632–1634) → Левобережная Украина (1654/1667) → Степан Разин (1670–1671).'
+  },
+
+  // --- CS 1-9 ---
+  q_moscow_trade: {
+    type: 'choice', era: 'moscow',
+    q: 'Причиной возвышения Москвы в XIII–XIV вв. было:',
+    opts: ['поддержка западноевропейских стран', 'близость крупных торговых путей', 'принятие православия', 'деятельность Владимира Мономаха'],
+    ans: 1,
+    exp: 'Москва стояла на пересечении водных (Ока, Волга) и сухопутных торговых магистралей.'
+  },
+  q_ivan3_sudebnik: {
+    type: 'choice', era: 'moscow',
+    q: 'При Иване III произошло:',
+    opts: ['принятие «Русской правды»', 'принятие «Судебника»', 'созыв Земского собора', 'принятие «Стоглава»'],
+    ans: 1,
+    exp: 'В 1497 г. при Иване III был принят первый общерусский Судебник.'
+  },
+  q_chrono_rebellions17: {
+    type: 'chrono', era: 'smuta',
+    q: 'Расположите события в хронологическом порядке:',
+    items: [
+      { text: 'восстание под руководством Ивана Болотникова', year: '1606–1607 гг.' },
+      { text: 'соляной бунт', year: '1648 г.' },
+      { text: 'восстание под предводительством Степана Разина', year: '1670–1671 гг.' },
+      { text: 'стрелецкий бунт', year: '1682 / 1698 гг.' }
+    ],
+    exp: 'Болотников (1606) → Соляной бунт (1648) → Степан Разин (1670) → Стрелецкий бунт (1682/1698).'
+  },
+
+  // --- CS 1-11+ ---
+  q_chrono_princes2: {
+    type: 'chrono', era: 'rus',
+    q: 'Расположите в хронологическом порядке:',
+    items: [
+      { text: 'правление Ярослава Мудрого', year: '1019–1054 гг.' },
+      { text: 'правление Владимира Мономаха', year: '1113–1125 гг.' },
+      { text: 'правление Юрия Долгорукого', year: '1125–1157 гг.' },
+      { text: 'правление Александра Невского', year: '1236–1263 гг.' }
+    ],
+    exp: 'Ярослав Мудрый (XI в.) → Владимир Мономах (нач. XII в.) → Юрий Долгорукий (сер. XII в.) → Александр Невский (XIII в.).'
+  },
+  q_moscow_path_open: {
+    type: 'open', era: 'moscow',
+    q: 'В период ордынского владычества выделяются несколько типов развития русских земель. Охарактеризуйте особенности московского пути развития (политические, экономические, духовно-религиозные).',
+    theses: [
+      '<span class="kw">Политические:</span> сильная единоличная княжеская власть (вотчинная монархия), отсутствие вечевых традиций, прагматичное сотрудничество с Ордой ради ярлыка и объединения земель.',
+      '<span class="kw">Экономические:</span> перекрёсток торговых путей, накопление ресурсов, приток населения на защищённые земли, развитие поместного и вотчинного хозяйства.',
+      '<span class="kw">Духовно-религиозные:</span> тесный союз с Православной церковью, перенос митрополичьей кафедры в Москву (<span class="kw">1325 г.</span>), поддержка Троице-Сергиева монастыря (Сергий Радонежский), идея Москвы как духовного центра Руси.'
+    ]
+  },
+  q_yuriev_open: {
+    type: 'open', era: 'moscow',
+    q: 'В Судебнике 1497 года была введена регламентация права крестьян на уход от землевладельца. Как называлось время, разрешённое для ухода крестьян?',
+    theses: [
+      '<span class="kw">Юрьев день (26 ноября)</span> — крестьянин мог перейти к другому землевладельцу за неделю до и неделю после Юрьева дня осеннего, уплатив <span class="kw">«пожилое»</span>.'
+    ]
+  },
+  q_siberia16: {
+    type: 'choice', era: 'moscow',
+    q: 'В состав России в XVI веке вошли земли:',
+    opts: ['Прибалтики', 'Западной Сибири', 'Крыма', 'Польши'],
+    ans: 1,
+    exp: 'Поход Ермака (1581–1585 гг.) положил начало присоединению Западной Сибири.'
+  },
+  q_price_rev: {
+    type: 'choice', era: 'theory',
+    q: 'В европейской экономике XVI–XVII веков произошла:',
+    opts: ['промышленная революция', 'натурализация хозяйства', '«революция цен»', 'индустриализация'],
+    ans: 2,
+    exp: 'Массовый приток золота и серебра из Америки после Великих географических открытий вызвал резкий рост цен в Европе.'
+  },
+  q_rousseau: {
+    type: 'choice', era: 'peter',
+    q: 'В число «просветителей» в европейской истории XVIII века входил:',
+    opts: ['Ж.-Ж. Руссо', 'Н. Макиавелли', 'Б. Спиноза', 'Ф. Аквинский'],
+    ans: 0,
+    exp: 'Жан-Жак Руссо (1712–1778) — видный французский просветитель (теория общественного договора).'
+  },
+
+  // --- CS 1-12+ ---
+  q_arabs: {
+    type: 'choice', era: 'theory',
+    q: 'Главную роль в экономике арабов традиционно играло:',
+    opts: ['добыча и продажа сырьевых ресурсов', 'кочевое скотоводство и торговля', 'ремесленное производство и террасное земледелие', 'пашенное и орошаемое земледелие'],
+    ans: 1,
+    exp: 'На Аравийском полуострове основу хозяйства бедуинов составляли кочевое скотоводство и караванная торговля.'
+  },
+  q_vladimir12: {
+    type: 'choice', era: 'rus',
+    q: 'В XII веке роль политического центра Руси переходит к:',
+    opts: ['Москве', 'Пскову', 'Твери', 'Владимиру'],
+    ans: 3,
+    exp: 'Андрей Боголюбский перенёс столицу Северо-Восточной Руси во Владимир (1157 г.), ставший главным политическим центром в XII в.'
+  },
+  q_chrono_world: {
+    type: 'chrono', era: 'theory',
+    q: 'Расположите в хронологическом порядке:',
+    items: [
+      { text: 'начало «крестовых походов»', year: '1096 г.' },
+      { text: 'открытие Х. Колумбом американского континента', year: '1492 г.' },
+      { text: 'начало Реформации в Европе', year: '1517 г.' },
+      { text: 'ликвидация абсолютизма в Англии', year: '1649 / 1689 гг.' }
+    ],
+    exp: 'Крестовые походы (1096) → Колумб (1492) → Реформация (1517) → Английская революция (1649/1689).'
+  },
+  q_semiboyar_open: {
+    type: 'open', era: 'smuta',
+    q: 'В годы Смуты после отстранения от власти Василия Шуйского было создано боярское правительство. Как назывался период правления данного правительства?',
+    theses: [
+      '<span class="kw">Семибоярщина (1610–1612 гг.)</span> — правительство из 7 знатных бояр во главе с кн. Ф.И. Мстиславским, пригласившее на русский престол польского королевича Владислава и впустившее поляков в Москву.'
+    ]
+  },
+  q_staroobryad: {
+    type: 'choice', era: 'smuta',
+    q: 'Не принявших реформу Никона называли:',
+    opts: ['нестяжатели', 'иосифляне', 'старообрядцы', 'старожилы'],
+    ans: 2,
+    exp: 'Противников реформы Никона (во главе с протопопом Аввакумом) называли старообрядцами или раскольниками.'
+  },
+  q_cath2_policy: {
+    type: 'choice', era: 'peter',
+    q: 'Внутренняя политика России второй половины XVIII века характеризуется:',
+    opts: ['расширением привилегий дворянства', 'ослаблением крепостничества', 'смягчением сословных различий', 'созданием центральных представительных органов власти'],
+    ans: 0,
+    exp: 'Правление Екатерины II (1762–1796) вошло в историю как «золотой век дворянства» (Жалованная грамота 1785 г.) при одновременном усилении крепостничества.'
+  },
+
+  // --- CS 1-X ---
+  q_anna: {
+    type: 'choice', era: 'peter',
+    q: 'Анна Иоанновна оказалась на российском престоле:',
+    opts: ['по завещанию Петра I', 'по приглашению Верховного Тайного совета', 'по закону о престолонаследии', 'в результате дворцового переворота'],
+    ans: 1,
+    exp: 'В 1730 г. члены Верховного Тайного совета («верховники») пригласили Анну Иоанновну на престол с подписанием «Кондиций», ограничивавших её власть (позже она их разорвала).'
+  },
+  q_cath2_court: {
+    type: 'choice', era: 'peter',
+    q: 'В ходе судебной реформы Екатерины II (1775 г.) вводились:',
+    opts: ['сословные суды', 'суды присяжных', 'военно-полевые суды', 'мировые суды'],
+    ans: 0,
+    exp: 'Губернская реформа 1775 г. ввела отдельные суды для каждого сословия. Суд присяжных и мировые суды появились в 1864 г. при Александре II.'
+  },
+  q_chrono_napoleon: {
+    type: 'chrono', era: 'modern',
+    q: 'Расположите события в хронологическом порядке:',
+    items: [
+      { text: '«итальянский» поход русской армии под командованием А.В. Суворова', year: '1799 г.' },
+      { text: 'битва при Аустерлице', year: '1805 г.' },
+      { text: 'Бородинская битва', year: 'август 1812 г.' },
+      { text: 'битва под Малоярославцем', year: 'октябрь 1812 г.' }
+    ],
+    exp: 'Суворов (1799) → Аустерлиц (1805) → Бородино (авг. 1812) → Малоярославец (окт. 1812).'
+  },
+  q_pestel: {
+    type: 'choice', era: 'modern',
+    q: 'По проекту переустройства России П.И. Пестеля («Русская правда») формой правления должна была быть:',
+    opts: ['абсолютная монархия', 'ограниченная монархия', '«просвещённая монархия»', 'республика'],
+    ans: 3,
+    exp: 'Лидер Южного общества декабристов П.И. Пестель выступал за ликвидацию самодержавия и установление унитарной республики (в отличие от конституционной монархии Н. Муравьёва).'
+  },
+  q_central_asia: {
+    type: 'choice', era: 'modern',
+    q: 'Во второй половине XIX века к России была присоединена:',
+    opts: ['Средняя Азия', 'Восточная Сибирь', 'Финляндия', 'Польша'],
+    ans: 0,
+    exp: 'В 1860–1880-е гг. в состав Российской империи вошли земли Средней Азии (Туркестан, протекторат над Бухарой и Хивой).'
+  },
+  q_pobedonostsev: {
+    type: 'choice', era: 'modern',
+    q: 'Идеологом консервативного течения в России второй половины XIX века был:',
+    opts: ['Лавров', 'Мартов', 'Чернышевский', 'Победоносцев'],
+    ans: 3,
+    exp: 'К.П. Победоносцев (обер-прокурор Синода, наставник Александра III) был главным идеологом консерватизма и контрреформ 1880-х гг.'
+  },
+  q_rev1905_open: {
+    type: 'open', era: 'modern',
+    q: 'Объясните, в чём были причины революции 1905–1907 гг.',
+    theses: [
+      '<span class="kw">Аграрный вопрос:</span> малоземелье крестьян, выкупные платежи, сохранение помещичьего землевладения.',
+      '<span class="kw">Рабочий вопрос:</span> тяжёлые условия труда, длинный рабочий день, низкие зарплаты, отсутствие трудового законодательства и профсоюзов.',
+      '<span class="kw">Политический кризис:</span> сохранение неограниченного самодержавия, отсутствие парламента и политических свобод.',
+      '<span class="kw">Национальный вопрос:</span> неравноправие народов империи.',
+      '<span class="kw">Внешний фактор и повод:</span> поражение в Русско-японской войне (<span class="kw">1904–1905</span>) и расстрел мирного шествия <span class="kw">9 января 1905 г.</span> («Кровавое воскресенье»).'
+    ]
+  },
+  q_ww1_bulgaria: {
+    type: 'choice', era: 'modern',
+    q: 'В Первой мировой войне в Четверном союзе на стороне Германии воевала:',
+    opts: ['Италия', 'Япония', 'Румыния', 'Болгария'],
+    ans: 3,
+    exp: 'В Четверной союз входили Германия, Австро-Венгрия, Османская империя и Болгария (с 1915 г.).'
+  },
+  q_vrk: {
+    type: 'choice', era: 'modern',
+    q: 'В октябре 1917 года для подготовки захвата власти в Петрограде был образован:',
+    opts: ['ВЦИК', 'ВСНХ', 'ВРК', 'ВЧК'],
+    ans: 2,
+    exp: 'Военно-революционный комитет (ВРК) при Петроградском совете стал штабом Октябрьского вооружённого восстания.'
+  },
+  q_proddict: {
+    type: 'choice', era: 'modern',
+    q: 'Продовольственная диктатура, введённая в годы «военного коммунизма», предусматривала:',
+    opts: ['принудительное изъятие излишков', 'введение натурального налога', 'создание колхозов', 'ликвидацию помещичьих хозяйств'],
+    ans: 0,
+    exp: 'Проддиктатура (с мая 1918 г.) и продразвёрстка (с 1919 г.) означали принудительное изъятие хлеба у крестьян продотрядами (продналог ввели позже, в 1921 г. при НЭПе).'
+  }
+};
+
+/* ============================================================================
+   3. ВСЕ 12 БИЛЕТОВ (119 ВОПРОСОВ)
+   ============================================================================ */
+const TICKETS = [
+  { id: 'CS 1-1', note: '', qids: ['q_civ','q_eurasia','q_slavs_area','q_threat9','q_rurik9','q_christ','q_moscow_open','q_chrono_ivan4_ext','q_chrono_smuta1','q_edinonasledie'] },
+  { id: 'CS 1-2', note: '', qids: ['q_geodet','q_east_open','q_rurik_start','q_early_ma','q_kulikovo','q_livonia16','q_chrono_smuta2','q_nikon','q_rekrut','q_chrono_peasants19'] },
+  { id: 'CS 1-3', note: '', qids: ['q_form_marx','q_polis_open','q_rome','q_state9','q_moscow_steppe','q_yuri_yarlyk','q_ugra','q_chrono_smuta3','q_chrono_wars18','q_alex1_ban'] },
+  { id: 'CS 1-4', note: '', qids: ['q_slavophils','q_slavs_soc','q_vassal_open','q_christ','q_chrono_orda','q_smerds','q_ugra','q_streltsy','q_swedes_smuta','q_chrono_17c'] },
+  { id: 'CS 1-5', note: '9/10 повтор с 1-2', qids: ['q_geodet','q_east_open','q_rurik_start','q_early_ma','q_kulikovo','q_livonia16','q_chrono_smuta2','q_nikon','q_rekrut','q_chrono_peter_wars'] },
+  { id: 'CS 1-6', note: '9 вопр.', qids: ['q_form_civ_open','q_greece_econ','q_chrono_princes1','q_zemsky','q_ugra','q_livonia_res','q_yuriev_cancel','q_chrono_17c_b','q_kollegii'] },
+  { id: 'CS 1-7', note: '', qids: ['q_danilevsky','q_egypt_land','q_franks','q_rus_causes_open','q_kalka','q_chrono_ivan4_int','q_chrono_17c','q_prikazy','q_manuf','q_gramota'] },
+  { id: 'CS 1-8', note: '', qids: ['q_match_hist','q_kiev_oleg','q_pravda_first','q_dolgoruky','q_cholkhan','q_centr_names','q_fp16_open','q_chrono_smuta4','q_first_rom','q_chrono_17c_ext'] },
+  { id: 'CS 1-9', note: '', qids: ['q_geodet','q_form_civ_open','q_rurik9','q_moscow_trade','q_ivan3_sudebnik','q_chrono_ivan4_ext','q_zemsky','q_chrono_rebellions17','q_nikon','q_kollegii'] },
+  { id: 'CS 1-11+', note: '', qids: ['q_egypt_land','q_chrono_princes2','q_moscow_path_open','q_yuriev_open','q_siberia16','q_chrono_17c','q_price_rev','q_rekrut','q_rousseau','q_gramota'] },
+  { id: 'CS 1-12+', note: '', qids: ['q_arabs','q_early_ma','q_rus_causes_open','q_vladimir12','q_livonia16','q_chrono_world','q_semiboyar_open','q_staroobryad','q_kollegii','q_cath2_policy'] },
+  { id: 'CS 1-X', note: 'XVIII–XX вв.', qids: ['q_anna','q_cath2_court','q_chrono_napoleon','q_pestel','q_central_asia','q_pobedonostsev','q_rev1905_open','q_ww1_bulgaria','q_vrk','q_proddict'] }
+];
+
+const UNIQUE_UIDS = Object.keys(Q_BANK);
+const CHRONO_UIDS = UNIQUE_UIDS.filter(uid => Q_BANK[uid].type === 'chrono');
+const OPEN_UIDS = UNIQUE_UIDS.filter(uid => Q_BANK[uid].type === 'open');
+
+/* ============================================================================
+   4. СОСТОЯНИЕ И ХРАНИЛИЩЕ (localStorage)
+   ============================================================================ */
+const STORAGE_KEY = 'ist_pdd_cs1_v1';
+
+let state = {
+  theme: 'dark',
+  learned: {},      // { uid: true }
+  errors: {},       // { uid: true }
+  ticketBest: {}    // { 'CS 1-1': { correct: 9, total: 10 } }
+};
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      state = { ...state, ...parsed };
+    }
+  } catch (e) {}
+  applyTheme();
+}
+
+function saveState() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  } catch (e) {}
+  updateErrorBadge();
+}
+
+function applyTheme() {
+  document.documentElement.setAttribute('data-theme', state.theme);
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.setAttribute('content', state.theme === 'dark' ? '#0F1117' : '#F1F4F9');
+  const btn = document.getElementById('themeBtn');
+  if (btn) {
+    btn.innerHTML = state.theme === 'dark'
+      ? '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>'
+      : '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
+  }
+}
+
+function updateErrorBadge() {
+  const cnt = Object.keys(state.errors).length;
+  const badge = document.getElementById('errorBadge');
+  if (cnt > 0) {
+    badge.textContent = cnt;
+    badge.style.display = 'flex';
+  } else {
+    badge.style.display = 'none';
+  }
+}
+
+/* ============================================================================
+   5. УТИЛИТЫ (ПЕРЕМЕШИВАНИЕ, ТОСТЫ, МОДАЛКА)
+   ============================================================================ */
+function shuffle(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+// Гарантированное перемешивание хронологии (не совпадает с исходным порядком)
+function shuffleNonIdentical(arr) {
+  if (arr.length < 2) return arr.slice();
+  let res = shuffle(arr);
+  let tries = 0;
+  while (res.every((item, idx) => item === arr[idx]) && tries < 10) {
+    res = shuffle(arr);
+    tries++;
+  }
+  return res;
+}
+
+let toastTimer = null;
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+}
+
+function openModal(title, text, actions) {
+  document.getElementById('modalTitle').textContent = title;
+  document.getElementById('modalText').textContent = text;
+  const box = document.getElementById('modalActions');
+  box.innerHTML = '';
+  actions.forEach(a => {
+    const b = document.createElement('button');
+    b.className = 'btn ' + (a.cls || 'btn-secondary');
+    b.textContent = a.label;
+    b.onclick = () => {
+      document.getElementById('modalBackdrop').classList.remove('open');
+      if (a.onClick) a.onClick();
+    };
+    box.appendChild(b);
+  });
+  document.getElementById('modalBackdrop').classList.add('open');
+}
+
+/* ============================================================================
+   6. НАВИГАЦИЯ И АКТИВНАЯ СЕССИЯ
+   ============================================================================ */
+let currentTab = 'tickets';
+let chronoSub = 'chains'; // 'chains' | 'eras' | 'timeline'
+let tlCentury = 'Все';
+let tlQuery = '';
+
+let session = null;
+let examInterval = null;
+
+function stopTimer() {
+  if (examInterval) {
+    clearInterval(examInterval);
+    examInterval = null;
+  }
+}
+
+function switchTab(tab) {
+  stopTimer();
+  session = null;
+  currentTab = tab;
+  document.querySelectorAll('.tab-btn').forEach(b => {
+    b.classList.toggle('active', b.dataset.tab === tab);
+  });
+  render();
+  window.scrollTo({ top: 0, behavior: 'instant' });
+}
+
+function render() {
+  const main = document.getElementById('mainContent');
+  if (session) {
+    renderSession(main);
+    return;
+  }
+  if (currentTab === 'tickets') renderTicketsTab(main);
+  else if (currentTab === 'chrono') renderChronoTab(main);
+  else if (currentTab === 'modes') renderModesTab(main);
+  else if (currentTab === 'errors') renderErrorsTab(main);
+}
+
+/* ============================================================================
+   7. ВКЛАДКА «БИЛЕТЫ»
+   ============================================================================ */
+function renderTicketsTab(container) {
+  const learnedCnt = UNIQUE_UIDS.filter(u => state.learned[u]).length;
+  const totalUnique = UNIQUE_UIDS.length;
+  const pct = Math.round((learnedCnt / totalUnique) * 100);
+
+  let tilesHtml = TICKETS.map(t => {
+    const best = state.ticketBest[t.id];
+    const total = t.qids.length;
+    let cls = '';
+    let scoreText = `${total} вопр.`;
+    if (best) {
+      cls = best.correct === total ? 'perfect' : 'partial';
+      scoreText = `${best.correct} / ${total}`;
+    }
+    const noteHtml = t.note ? `<div class="ticket-note">${t.note}</div>` : '';
+    return `
+      <button class="ticket-tile ${cls}" onclick="startTicket('${t.id}')">
+        <div class="ticket-name">${t.id}</div>
+        ${noteHtml}
+        <div class="ticket-score">${scoreText}</div>
+      </button>
+    `;
+  }).join('');
+
+  container.innerHTML = `
+    <div class="progress-card">
+      <div class="progress-top">
+        <span class="progress-label">Выучено уникальных вопросов</span>
+        <span class="progress-nums">${learnedCnt} / ${totalUnique} (${pct}%)</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" style="width:${pct}%"></div>
+      </div>
+    </div>
+
+    <div class="section-title">Банк билетов (12 шт.)</div>
+    <div class="tickets-grid">${tilesHtml}</div>
+  `;
+}
+
+/* ============================================================================
+   8. ВКЛАДКА «ХРОНОЛОГИЯ» (ЦЕПОЧКИ / ПО ЭПОХАМ / ЛЕНТА ДАТ)
+   ============================================================================ */
+function renderChronoTab(container) {
+  let body = '';
+
+  if (chronoSub === 'chains') {
+    const learnedChrono = CHRONO_UIDS.filter(u => state.learned[u]).length;
+    body = `
+      <div class="mode-card">
+        <div class="mode-top">
+          <div class="mode-name">Все цепочки из билетов</div>
+          <div class="mode-badge">${learnedChrono} / ${CHRONO_UIDS.length}</div>
+        </div>
+        <div class="mode-desc">
+          15 уникальных заданий на хронологию. События перемешиваются при каждом запуске — тапай от раннего к позднему.
+        </div>
+        <button class="btn btn-primary" onclick="startChronoAll()">Начать тренировку цепочек</button>
+      </div>
+    `;
+  } else if (chronoSub === 'eras') {
+    body = ERAS.map(era => {
+      const uids = UNIQUE_UIDS.filter(u => Q_BANK[u].era === era.id);
+      const done = uids.filter(u => state.learned[u]).length;
+      const pct = uids.length ? Math.round((done / uids.length) * 100) : 0;
+      return `
+        <button class="era-card" onclick="startEra('${era.id}')">
+          <div class="era-top">
+            <div class="era-name">${era.name}</div>
+            <div class="era-count">${done} / ${uids.length}</div>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" style="width:${pct}%"></div>
+          </div>
+        </button>
+      `;
+    }).join('');
+  } else {
+    const centuries = ['Все', 'IX', 'X', 'XI', 'XII', 'XIII', 'XIV', 'XV', 'XVI', 'XVII', 'XVIII', 'XIX', 'XX'];
+    const chipsHtml = centuries.map(c => `
+      <button class="chip ${tlCentury === c ? 'active' : ''}" onclick="setTlCentury('${c}')">${c === 'Все' ? 'Все века' : c + ' в.'}</button>
+    `).join('');
+
+    const q = tlQuery.trim().toLowerCase();
+    const filtered = TIMELINE_DATA.filter(item => {
+      const matchC = tlCentury === 'Все' || item.c === tlCentury;
+      const matchQ = !q || item.text.toLowerCase().includes(q) || item.date.toLowerCase().includes(q);
+      return matchC && matchQ;
+    });
+
+    const listHtml = filtered.length
+      ? `<div class="timeline-list">${filtered.map(i => `
+          <div class="tl-item">
+            <div class="tl-date">${i.date}</div>
+            <div class="tl-event">${i.text}</div>
+          </div>
+        `).join('')}</div>`
+      : `<div class="empty-state"><div class="section-sub">Ничего не найдено</div></div>`;
+
+    body = `
+      <input class="search-input" id="tlSearch" type="search" placeholder="Поиск по дате или событию..." value="${tlQuery.replace(/"/g, '&quot;')}" oninput="onTlSearch(this.value)">
+      <div class="filter-chips">${chipsHtml}</div>
+      ${listHtml}
+    `;
+  }
+
+  container.innerHTML = `
+    <div class="segmented">
+      <button class="seg-btn ${chronoSub === 'chains' ? 'active' : ''}" onclick="setChronoSub('chains')">Цепочки</button>
+      <button class="seg-btn ${chronoSub === 'eras' ? 'active' : ''}" onclick="setChronoSub('eras')">По эпохам</button>
+      <button class="seg-btn ${chronoSub === 'timeline' ? 'active' : ''}" onclick="setChronoSub('timeline')">Лента дат</button>
+    </div>
+    ${body}
+  `;
+
+  if (chronoSub === 'timeline' && tlQuery) {
+    const inp = document.getElementById('tlSearch');
+    if (inp) { inp.focus(); inp.setSelectionRange(tlQuery.length, tlQuery.length); }
+  }
+}
+
+window.setChronoSub = function(sub) {
+  chronoSub = sub;
+  render();
+};
+window.setTlCentury = function(c) {
+  tlCentury = c;
+  render();
+};
+window.onTlSearch = function(val) {
+  tlQuery = val;
+  render();
+};
+
+/* ============================================================================
+   9. ВКЛАДКА «РЕЖИМЫ»
+   ============================================================================ */
+function renderModesTab(container) {
+  container.innerHTML = `
+    <div class="section-title">Режимы тренировки</div>
+
+    <div class="mode-card">
+      <div class="mode-top">
+        <div class="mode-name">Экзамен (10 случайных)</div>
+        <div class="mode-badge">15 мин</div>
+      </div>
+      <div class="mode-desc">10 случайных уникальных вопросов из всей базы без повторов с таймером на 15 минут.</div>
+      <button class="btn btn-primary" onclick="startExam()">Начать экзамен</button>
+    </div>
+
+    <div class="mode-card">
+      <div class="mode-top">
+        <div class="mode-name">Марафон без повторов</div>
+        <div class="mode-badge">${UNIQUE_UIDS.length} вопр.</div>
+      </div>
+      <div class="mode-desc">Все уникальные вопросы базы подряд — дубли из разных билетов отфильтрованы автоматически.</div>
+      <button class="btn btn-secondary" onclick="startMarathon()">Запустить марафон</button>
+    </div>
+
+    <div class="mode-card">
+      <div class="mode-top">
+        <div class="mode-name">Открытые вопросы</div>
+        <div class="mode-badge">${OPEN_UIDS.length} карт.</div>
+      </div>
+      <div class="mode-desc">Карточки активного вспоминания: причинно-следственные связи и ключевые термины.</div>
+      <button class="btn btn-secondary" onclick="startOpenOnly()">Тренировать карточки</button>
+    </div>
+  `;
+}
+
+/* ============================================================================
+   10. ВКЛАДКА «ОШИБКИ»
+   ============================================================================ */
+function renderErrorsTab(container) {
+  const errUids = Object.keys(state.errors).filter(u => Q_BANK[u]);
+
+  if (errUids.length === 0) {
+    container.innerHTML = `
+      <div class="empty-state">
+        <div style="font-size:40px;margin-bottom:8px;">✅</div>
+        <div class="section-title" style="justify-content:center">Ошибок нет!</div>
+        <div class="section-sub">Все сложные вопросы отработаны. Решай билеты или запускай экзамен.</div>
+      </div>
+    `;
+    return;
+  }
+
+  const listHtml = errUids.map(uid => {
+    const q = Q_BANK[uid];
+    return `
+      <div class="error-card">
+        <div class="error-q">${q.q}</div>
+        <div class="section-sub" style="margin:0">${ERA_MAP[q.era] || ''}</div>
+      </div>
+    `;
+  }).join('');
+
+  container.innerHTML = `
+    <div class="section-title">Работа над ошибками (${errUids.length})</div>
+    <div class="section-sub">Правильный ответ в этом режиме автоматически удаляет вопрос из списка ошибок.</div>
+    <button class="btn btn-danger" style="margin-bottom:16px" onclick="startErrorsMode()">Отработать все ошибки</button>
+    ${listHtml}
+  `;
+}
+
+/* ============================================================================
+   11. ЗАПУСК СЕССИЙ
+   ============================================================================ */
+function createSession({ mode, title, ticketId = null, uids, timerSec = 0 }) {
+  stopTimer();
+  const items = uids.map(uid => {
+    const base = Q_BANK[uid];
+    const item = {
+      uid,
+      answered: false,
+      isCorrect: false,
+      userAnswer: null
+    };
+    if (base.type === 'chrono') {
+      item.shuffled = shuffleNonIdentical(base.items);
+      item.picked = [];
+    } else if (base.type === 'match') {
+      item.rightShuffled = shuffleNonIdentical(base.pairs.map((p, idx) => ({ text: p.right, origIdx: idx })));
+      item.selectedLeft = null;
+      item.links = {}; // { leftIdx: origRightIdx }
+    } else if (base.type === 'open') {
+      item.revealed = false;
+    }
+    return item;
+  });
+
+  session = {
+    mode,
+    title,
+    ticketId,
+    items,
+    idx: 0,
+    finished: false,
+    timerLeft: timerSec
+  };
+
+  if (timerSec > 0) {
+    examInterval = setInterval(() => {
+      if (!session || session.finished) { stopTimer(); return; }
+      session.timerLeft--;
+      const pill = document.getElementById('timerPill');
+      if (pill) {
+        pill.textContent = formatTime(session.timerLeft);
+        if (session.timerLeft <= 60) pill.classList.add('urgent');
+      }
+      if (session.timerLeft <= 0) {
+        stopTimer();
+        showToast('Время вышло!');
+        finishSession();
+      }
+    }, 1000);
+  }
+
+  render();
+  window.scrollTo({ top: 0, behavior: 'instant' });
+}
+
+function formatTime(sec) {
+  const m = Math.floor(sec / 60);
+  const s = sec % 60;
+  return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+}
+
+window.startTicket = function(id) {
+  const t = TICKETS.find(x => x.id === id);
+  if (!t) return;
+  createSession({ mode: 'ticket', title: `Билет ${t.id}`, ticketId: t.id, uids: t.qids });
+};
+
+window.startChronoAll = function() {
+  createSession({ mode: 'chrono', title: 'Хронология: 15 цепочек', uids: shuffle(CHRONO_UIDS) });
+};
+
+window.startEra = function(eraId) {
+  const uids = UNIQUE_UIDS.filter(u => Q_BANK[u].era === eraId);
+  createSession({ mode: 'era', title: ERA_MAP[eraId], uids });
+};
+
+window.startExam = function() {
+  const uids = shuffle(UNIQUE_UIDS).slice(0, 10);
+  createSession({ mode: 'exam', title: 'Экзамен (10 вопр.)', uids, timerSec: 15 * 60 });
+};
+
+window.startMarathon = function() {
+  createSession({ mode: 'marathon', title: 'Марафон без повторов', uids: UNIQUE_UIDS });
+};
+
+window.startOpenOnly = function() {
+  createSession({ mode: 'open', title: 'Открытые вопросы', uids: OPEN_UIDS });
+};
+
+window.startErrorsMode = function() {
+  const errUids = Object.keys(state.errors).filter(u => Q_BANK[u]);
+  if (!errUids.length) return;
+  createSession({ mode: 'errors', title: 'Работа над ошибками', uids: errUids });
+};
+
+/* ============================================================================
+   12. РЕНДЕР АКТИВНОЙ СЕССИИ И ИТОГОВ
+   ============================================================================ */
+function renderSession(container) {
+  if (session.finished) {
+    renderSessionResults(container);
+    return;
+  }
+
+  const item = session.items[session.idx];
+  const q = Q_BANK[item.uid];
+
+  const stripHtml = session.items.map((it, i) => {
+    let cls = '';
+    if (i === session.idx) cls = 'current';
+    else if (it.answered) cls = it.isCorrect ? 'correct' : 'wrong';
+    return `<button class="q-dot ${cls}" onclick="jumpToQ(${i})">${i + 1}</button>`;
+  }).join('');
+
+  const timerHtml = session.timerLeft > 0
+    ? `<div class="timer-pill ${session.timerLeft <= 60 ? 'urgent' : ''}" id="timerPill">${formatTime(session.timerLeft)}</div>`
+    : `<div class="timer-pill">${session.idx + 1} / ${session.items.length}</div>`;
+
+  const typeNames = { choice: 'Тест', chrono: 'Хронология', match: 'Сопоставление', open: 'Открытый вопрос' };
+
+  let bodyHtml = '';
+  if (q.type === 'choice') bodyHtml = renderChoiceBody(item, q);
+  else if (q.type === 'chrono') bodyHtml = renderChronoBody(item, q);
+  else if (q.type === 'match') bodyHtml = renderMatchBody(item, q);
+  else if (q.type === 'open') bodyHtml = renderOpenBody(item, q);
+
+  const nextLabel = session.idx < session.items.length - 1 ? 'Далее →' : 'Завершить и итоги';
+  const nextBtnHtml = item.answered
+    ? `<button class="btn btn-primary" style="margin-top:14px" onclick="nextQ()">${nextLabel}</button>`
+    : '';
+
+  container.innerHTML = `
+    <div class="quiz-header">
+      <button class="btn-ghost" onclick="exitSession()">← Выход</button>
+      <div class="quiz-title">${session.title}</div>
+      ${timerHtml}
+    </div>
+
+    <div class="q-strip" id="qStrip">${stripHtml}</div>
+
+    <div class="q-card">
+      <div class="q-meta">
+        <span class="q-tag">${typeNames[q.type]}</span>
+        <span class="q-era-tag">${(ERA_MAP[q.era] || '').split('(')[0].trim()}</span>
+      </div>
+      <div class="q-text">${q.q}</div>
+      ${bodyHtml}
+    </div>
+
+    ${nextBtnHtml}
+  `;
+
+  // Прокручиваем полосу номеров к текущему вопросу
+  const strip = document.getElementById('qStrip');
+  const activeDot = strip && strip.children[session.idx];
+  if (activeDot) activeDot.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' });
+}
+
+/* --- Тип 1: Одиночный выбор --- */
+function renderChoiceBody(item, q) {
+  const letters = ['А', 'Б', 'В', 'Г'];
+  const optsHtml = q.opts.map((opt, idx) => {
+    let cls = '';
+    if (item.answered) {
+      if (idx === q.ans) cls = 'correct';
+      else if (idx === item.userAnswer && idx !== q.ans) cls = 'wrong';
+    }
+    return `
+      <button class="opt-btn ${cls}" ${item.answered ? 'disabled' : ''} onclick="answerChoice(${idx})">
+        <span class="opt-letter">${letters[idx]}</span>
+        <span>${opt}</span>
+      </button>
+    `;
+  }).join('');
+
+  const expHtml = item.answered ? `
+    <div class="explain-box ${item.isCorrect ? 'ok' : 'bad'}">
+      <div class="explain-title">${item.isCorrect ? 'Верно • Пояснение и даты' : 'Ошибка • Пояснение и даты'}</div>
+      <div>${q.exp}</div>
+    </div>
+  ` : '';
+
+  return `<div class="options-list">${optsHtml}</div>${expHtml}`;
+}
+
+/* --- Тип 2: Хронология тапами --- */
+function renderChronoBody(item, q) {
+  const listHtml = item.shuffled.map((ev, idx) => {
+    const pos = item.picked.indexOf(idx);
+    let cls = '';
+    let badge = pos >= 0 ? (pos + 1) : '';
+    let yearHtml = '';
+
+    if (item.answered) {
+      const correctPos = q.items.findIndex(x => x.text === ev.text);
+      const isRightSpot = pos === correctPos;
+      cls = isRightSpot ? 'correct' : 'wrong';
+      yearHtml = `<span class="chrono-year">${ev.year}</span>`;
+    } else if (pos >= 0) {
+      cls = 'picked';
+    }
+
+    return `
+      <button class="chrono-btn ${cls}" ${item.answered ? 'disabled' : ''} onclick="tapChrono(${idx})">
+        <span class="chrono-num">${badge}</span>
+        <span style="flex:1">${ev.text}</span>
+        ${yearHtml}
+      </button>
+    `;
+  }).join('');
+
+  const controlsHtml = !item.answered ? `
+    <div class="action-row">
+      <button class="btn btn-secondary" onclick="resetChrono()">Сбросить</button>
+      <button class="btn btn-primary" ${item.picked.length < item.shuffled.length ? 'disabled' : ''} onclick="checkChrono()">Проверить</button>
+    </div>
+  ` : `
+    <div class="explain-box ${item.isCorrect ? 'ok' : 'bad'}">
+      <div class="explain-title">${item.isCorrect ? 'Верная последовательность!' : 'Ошибка • Верный порядок и даты'}</div>
+      <div class="chrono-correct-list">
+        ${q.items.map((x, i) => `<div><strong>${i + 1}. ${x.year}</strong> — ${x.text}</div>`).join('')}
+      </div>
+      <div style="margin-top:8px">${q.exp}</div>
+    </div>
+  `;
+
+  return `<div class="options-list">${listHtml}</div>${controlsHtml}`;
+}
+
+/* --- Тип 3: Сопоставление --- */
+function renderMatchBody(item, q) {
+  const colors = ['#3B82F6', '#A855F7', '#F59E0B'];
+  const leftHtml = q.pairs.map((p, lIdx) => {
+    const linked = item.links[lIdx] !== undefined;
+    const cls = item.selectedLeft === lIdx ? 'selected' : (linked ? `match-p${lIdx + 1}` : '');
+    const badge = linked ? `<span class="match-badge" style="background:${colors[lIdx]}">${lIdx + 1}</span>` : '';
+    return `
+      <button class="match-item ${cls}" ${item.answered ? 'disabled' : ''} onclick="selectMatchLeft(${lIdx})">
+        <span><strong>${lIdx + 1}.</strong> ${p.left}</span>
+        ${badge}
+      </button>
+    `;
+  }).join('');
+
+  const rightHtml = item.rightShuffled.map(rObj => {
+    // Находим, с каким левым элементом связан этот правый
+    let linkedLeft = null;
+    Object.keys(item.links).forEach(k => {
+      if (item.links[k] === rObj.origIdx) linkedLeft = Number(k);
+    });
+    const cls = linkedLeft !== null ? `match-p${linkedLeft + 1}` : '';
+    const badge = linkedLeft !== null ? `<span class="match-badge" style="background:${colors[linkedLeft]}">${linkedLeft + 1}</span>` : '';
+    return `
+      <button class="match-item ${cls}" ${item.answered ? 'disabled' : ''} onclick="selectMatchRight(${rObj.origIdx})">
+        <span>${rObj.text}</span>
+        ${badge}
+      </button>
+    `;
+  }).join('');
+
+  const allLinked = Object.keys(item.links).length === q.pairs.length;
+  const controlsHtml = !item.answered ? `
+    <div class="action-row">
+      <button class="btn btn-secondary" onclick="resetMatch()">Сбросить</button>
+      <button class="btn btn-primary" ${!allLinked ? 'disabled' : ''} onclick="checkMatch()">Проверить</button>
+    </div>
+  ` : `
+    <div class="explain-box ${item.isCorrect ? 'ok' : 'bad'}">
+      <div class="explain-title">${item.isCorrect ? 'Все пары верны!' : 'Есть ошибки • Верные соответствия'}</div>
+      <div class="chrono-correct-list">
+        ${q.pairs.map((p, i) => `<div><strong>${i + 1}. ${p.left}</strong> — ${p.right}</div>`).join('')}
+      </div>
+      <div style="margin-top:8px">${q.exp}</div>
+    </div>
+  `;
+
+  return `
+    <div class="match-wrap">
+      <div>
+        <div class="match-col-label">1. Выбери историка</div>
+        <div class="match-list">${leftHtml}</div>
+      </div>
+      <div>
+        <div class="match-col-label">2. Выбери направление</div>
+        <div class="match-list">${rightHtml}</div>
+      </div>
+    </div>
+    ${controlsHtml}
+  `;
+}
+
+/* --- Тип 4: Открытый вопрос --- */
+function renderOpenBody(item, q) {
+  if (!item.revealed) {
+    return `
+      <div class="section-sub">Проговори ответ про себя, затем проверь по ключевым тезисам.</div>
+      <button class="btn btn-primary" onclick="revealOpen()">Показать эталонный ответ</button>
+    `;
+  }
+
+  const thesesHtml = q.theses.map(t => `<li>${t}</li>`).join('');
+  const evalHtml = !item.answered ? `
+    <div class="eval-row">
+      <button class="btn btn-danger" onclick="evalOpen(false)">Не помню (в ошибки)</button>
+      <button class="btn btn-success" onclick="evalOpen(true)">Знаю (верно)</button>
+    </div>
+  ` : `
+    <div class="explain-box ${item.isCorrect ? 'ok' : 'bad'}">
+      <div class="explain-title">${item.isCorrect ? 'Отмечено как «Знаю»' : 'Добавлено в «Ошибки» для повторения'}</div>
+    </div>
+  `;
+
+  return `
+    <div class="open-box">
+      <ul>${thesesHtml}</ul>
+    </div>
+    ${evalHtml}
+  `;
+}
+
+/* ============================================================================
+   13. ОБРАБОТЧИКИ ОТВЕТОВ И ОБНОВЛЕНИЕ ПРОГРЕССА
+   ============================================================================ */
+function recordAnswer(item, isCorrect) {
+  item.answered = true;
+  item.isCorrect = isCorrect;
+
+  if (isCorrect) {
+    state.learned[item.uid] = true;
+    if (session.mode === 'errors' && state.errors[item.uid]) {
+      delete state.errors[item.uid];
+      showToast('Удалено из ошибок ✓');
+    }
+  } else {
+    state.errors[item.uid] = true;
+  }
+  saveState();
+}
+
+window.answerChoice = function(idx) {
+  const item = session.items[session.idx];
+  const q = Q_BANK[item.uid];
+  item.userAnswer = idx;
+  recordAnswer(item, idx === q.ans);
+  render();
+};
+
+window.tapChrono = function(idx) {
+  const item = session.items[session.idx];
+  const pos = item.picked.indexOf(idx);
+  if (pos >= 0) {
+    item.picked.splice(pos, 1);
+  } else {
+    item.picked.push(idx);
+  }
+  render();
+};
+
+window.resetChrono = function() {
+  const item = session.items[session.idx];
+  item.picked = [];
+  render();
+};
+
+window.checkChrono = function() {
+  const item = session.items[session.idx];
+  const q = Q_BANK[item.uid];
+  const isCorrect = item.picked.every((shufIdx, orderPos) => {
+    return item.shuffled[shufIdx].text === q.items[orderPos].text;
+  });
+  recordAnswer(item, isCorrect);
+  render();
+};
+
+window.selectMatchLeft = function(lIdx) {
+  const item = session.items[session.idx];
+  item.selectedLeft = item.selectedLeft === lIdx ? null : lIdx;
+  render();
+};
+
+window.selectMatchRight = function(origRightIdx) {
+  const item = session.items[session.idx];
+  if (item.selectedLeft === null) {
+    showToast('Сначала выбери историка сверху');
+    return;
+  }
+  // Убираем старую привязку к этому правому элементу, если была
+  Object.keys(item.links).forEach(k => {
+    if (item.links[k] === origRightIdx) delete item.links[k];
+  });
+  item.links[item.selectedLeft] = origRightIdx;
+  item.selectedLeft = null;
+  render();
+};
+
+window.resetMatch = function() {
+  const item = session.items[session.idx];
+  item.links = {};
+  item.selectedLeft = null;
+  render();
+};
+
+window.checkMatch = function() {
+  const item = session.items[session.idx];
+  const q = Q_BANK[item.uid];
+  const isCorrect = q.pairs.every((_, i) => item.links[i] === i);
+  recordAnswer(item, isCorrect);
+  render();
+};
+
+window.revealOpen = function() {
+  session.items[session.idx].revealed = true;
+  render();
+};
+
+window.evalOpen = function(ok) {
+  recordAnswer(session.items[session.idx], ok);
+  render();
+};
+
+window.jumpToQ = function(i) {
+  session.idx = i;
+  render();
+};
+
+window.nextQ = function() {
+  if (session.idx < session.items.length - 1) {
+    session.idx++;
+    render();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  } else {
+    finishSession();
+  }
+};
+
+function finishSession() {
+  stopTimer();
+  session.finished = true;
+  const correctCnt = session.items.filter(x => x.isCorrect).length;
+  const total = session.items.length;
+
+  if (session.ticketId) {
+    const prev = state.ticketBest[session.ticketId];
+    if (!prev || correctCnt >= prev.correct) {
+      state.ticketBest[session.ticketId] = { correct: correctCnt, total };
+      saveState();
+    }
+  }
+  render();
+  window.scrollTo({ top: 0, behavior: 'instant' });
+}
+
+function renderSessionResults(container) {
+  const correctCnt = session.items.filter(x => x.isCorrect).length;
+  const total = session.items.length;
+  const pct = Math.round((correctCnt / total) * 100);
+  const wrongItems = session.items.filter(x => !x.isCorrect);
+
+  const wrongHtml = wrongItems.length ? `
+    <div class="section-title" style="margin-top:16px">Разбор ошибок (${wrongItems.length})</div>
+    ${wrongItems.map(it => {
+      const q = Q_BANK[it.uid];
+      let ansText = '';
+      if (q.type === 'choice') ansText = 'Верно: ' + q.opts[q.ans];
+      else if (q.type === 'chrono') ansText = q.items.map((x, i) => `${i+1}) ${x.year} ${x.text}`).join(' → ');
+      else if (q.type === 'match') ansText = q.pairs.map(p => `${p.left}`).join(', ');
+      else ansText = 'Повтори тезисы в разделе «Ошибки»';
+      return `
+        <div class="error-card">
+          <div class="error-q">${q.q}</div>
+          <div class="error-ans">${ansText}</div>
+        </div>
+      `;
+    }).join('')}
+  ` : '';
+
+  container.innerHTML = `
+    <div class="result-hero">
+      <div style="font-size:38px">${pct === 100 ? '🏆' : (pct >= 70 ? '👍' : '📚')}</div>
+      <div class="result-score" style="color:${pct === 100 ? 'var(--success)' : (pct >= 70 ? 'var(--warning)' : 'var(--danger)')}">${correctCnt} / ${total}</div>
+      <div class="section-sub" style="margin-bottom:0">${session.title} • Точность ${pct}%</div>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:10px">
+      ${wrongItems.length ? `<button class="btn btn-danger" onclick="startErrorsMode()">Отработать ошибки</button>` : ''}
+      <button class="btn btn-primary" onclick="exitSession()">Вернуться в меню</button>
+    </div>
+
+    ${wrongHtml}
+  `;
+}
+
+window.exitSession = function() {
+  stopTimer();
+  session = null;
+  render();
+};
+
+/* ============================================================================
+   14. ИНИЦИАЛИЗАЦИЯ
+   ============================================================================ */
+document.getElementById('themeBtn').addEventListener('click', () => {
+  state.theme = state.theme === 'dark' ? 'light' : 'dark';
+  applyTheme();
+  saveState();
+});
+
+document.getElementById('resetBtn').addEventListener('click', () => {
+  openModal(
+    'Сбросить весь прогресс?',
+    'Будут очищены результаты по билетам, выученные вопросы и список ошибок.',
+    [
+      { label: 'Отмена', cls: 'btn-secondary' },
+      {
+        label: 'Сбросить',
+        cls: 'btn-danger',
+        onClick: () => {
+          state.learned = {};
+          state.errors = {};
+          state.ticketBest = {};
+          saveState();
+          session = null;
+          render();
+          showToast('Прогресс сброшен');
+        }
+      }
+    ]
+  );
+});
+
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+});
+
+loadState();
+updateErrorBadge();
+render();
+</script>
+</body>
+</html>
